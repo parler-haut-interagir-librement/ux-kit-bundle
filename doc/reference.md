@@ -60,6 +60,7 @@
 | `badge/manifest.json`, `badge/README.md` | The `Badge` recipe |
 | `badge/templates/components/` | The `Badge` component and its parts |
 | `button/manifest.json`, `button/README.md` | The `Button` recipe |
+| `button/component.json` | The manifest of the `Button` component, checked against the recipe |
 | `button/templates/components/` | The `Button` component and its parts |
 | `button-group/manifest.json`, `button-group/README.md` | The `ButtonGroup` recipe |
 | `button-group/templates/components/` | The `ButtonGroup` component and its parts |
@@ -76,8 +77,8 @@
 | `tabs/templates/components/` | The `Tabs` component and its parts |
 | `tabs/assets/controllers/` | The Stimulus controller of the recipe |
 | `accordion/manifest.json`, `accordion/README.md` | The `Accordion` recipe |
+| `accordion/component.json` | The manifest of the `Accordion` component, checked against the recipe |
 | `accordion/templates/components/` | The `Accordion` component and its parts |
-| `accordion/assets/controllers/` | The Stimulus controller of the recipe |
 | `dialog/manifest.json`, `dialog/README.md` | The `Dialog` recipe |
 | `dialog/templates/components/` | The `Dialog` component and its parts |
 | `dialog/assets/controllers/` | The Stimulus controller of the recipe |
@@ -89,6 +90,7 @@
 | `tooltip/templates/components/` | The `Tooltip` component and its parts |
 | `tooltip/assets/controllers/` | The Stimulus controller of the recipe |
 | `pagination/manifest.json`, `pagination/README.md` | The `Pagination` recipe |
+| `pagination/component.json` | The manifest of the `Pagination` component, checked against the recipe |
 | `pagination/templates/components/` | The `Pagination` component and its parts |
 | `carousel/manifest.json`, `carousel/README.md` | The `Carousel` recipe |
 | `carousel/templates/components/` | The `Carousel` component and its parts |
@@ -100,6 +102,7 @@
 | `skip-link/manifest.json`, `skip-link/README.md` | The `SkipLink` recipe |
 | `skip-link/templates/components/` | The `SkipLink` component |
 | `alert/manifest.json`, `alert/README.md` | The `Alert` recipe |
+| `alert/component.json` | The manifest of the `Alert` component, checked against the recipe |
 | `alert/templates/components/` | The `Alert` component and its parts |
 | `avatar/manifest.json`, `avatar/README.md` | The `Avatar` recipe |
 | `avatar/templates/components/` | The `Avatar` component and its parts |
@@ -109,7 +112,6 @@
 | `label/templates/components/` | The `Label` component and its parts |
 | `select/manifest.json`, `select/README.md` | The `Select` recipe |
 | `select/templates/components/` | The `Select` component and its parts |
-| `select/assets/controllers/` | The Stimulus controller of the recipe |
 | `separator/manifest.json`, `separator/README.md` | The `Separator` recipe |
 | `separator/templates/components/` | The `Separator` component and its parts |
 | `textarea/manifest.json`, `textarea/README.md` | The `Textarea` recipe |
@@ -172,6 +174,10 @@
 | `relative-time/manifest.json`, `relative-time/README.md` | The `RelativeTime` recipe |
 | `relative-time/templates/components/` | The `RelativeTime` component |
 | `relative-time/assets/controllers/` | The Stimulus controller of the recipe |
+| `time/manifest.json`, `time/README.md` | The `Time` recipe |
+| `time/component.json` | The manifest of the `Time` component: its props, variants, accessibility, states, edge cases and tests, checked against the recipe |
+| `time/templates/components/` | The `Time` component |
+| `time/assets/controllers/` | The Stimulus controller of the recipe and its core, `time_core.js`, without Stimulus or the DOM |
 | `progress-ring/manifest.json`, `progress-ring/README.md` | The `ProgressRing` recipe |
 | `progress-ring/templates/components/` | The `ProgressRing` component |
 | `sparkline/manifest.json`, `sparkline/README.md` | The `Sparkline` recipe |
@@ -194,8 +200,6 @@
 | `item/templates/components/` | The `Item` component and its parts |
 | `kbd/manifest.json`, `kbd/README.md` | The `Kbd` recipe |
 | `kbd/templates/components/` | The `Kbd` component and its parts |
-| `native-select/manifest.json`, `native-select/README.md` | The `NativeSelect` recipe |
-| `native-select/templates/components/` | The `NativeSelect` component and its parts |
 | `progress/manifest.json`, `progress/README.md` | The `Progress` recipe |
 | `progress/templates/components/` | The `Progress` component |
 | `radio-group/manifest.json`, `radio-group/README.md` | The `RadioGroup` recipe |

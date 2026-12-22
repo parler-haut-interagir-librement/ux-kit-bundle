@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=90b814d9576c4dbdc216cb0b315a00f9014c4b69f11e74faae6d63e3cd970a84 -->
+<!-- phil-dev source-sha256=83c1c25005a1f8a388e0cb762047cc1e20c3403c702aac8961795d3ae9271b86 -->
 # Installation
 
 ## La feuille de style
@@ -87,7 +87,6 @@ Copiez les fichiers des recettes dont la page a besoin, depuis ce dossier, en ga
 | Tabs | `tabs/templates/components/` | `templates/components/` |
 | Tabs | `tabs/assets/controllers/` | `assets/controllers/` |
 | Accordion | `accordion/templates/components/` | `templates/components/` |
-| Accordion | `accordion/assets/controllers/` | `assets/controllers/` |
 | Dialog | `dialog/templates/components/` | `templates/components/` |
 | Dialog | `dialog/assets/controllers/` | `assets/controllers/` |
 | Sheet | `sheet/templates/components/` | `templates/components/` |
@@ -122,6 +121,8 @@ Copiez les fichiers des recettes dont la page a besoin, depuis ce dossier, en ga
 | Tag | `tag/assets/controllers/` | `assets/controllers/` |
 | RelativeTime | `relative-time/templates/components/` | `templates/components/` |
 | RelativeTime | `relative-time/assets/controllers/` | `assets/controllers/` |
+| Time | `time/templates/components/` | `templates/components/` |
+| Time | `time/assets/controllers/` | `assets/controllers/` |
 | ProgressRing | `progress-ring/templates/components/` | `templates/components/` |
 | Sparkline | `sparkline/templates/components/` | `templates/components/` |
 | BeforeAfter | `before-after/templates/components/` | `templates/components/` |
@@ -142,7 +143,6 @@ Copiez les fichiers des recettes dont la page a besoin, depuis ce dossier, en ga
 | Input | `input/templates/components/` | `templates/components/` |
 | Label | `label/templates/components/` | `templates/components/` |
 | Select | `select/templates/components/` | `templates/components/` |
-| Select | `select/assets/controllers/` | `assets/controllers/` |
 | Separator | `separator/templates/components/` | `templates/components/` |
 | Textarea | `textarea/templates/components/` | `templates/components/` |
 | Checkbox | `checkbox/templates/components/` | `templates/components/` |
@@ -156,7 +156,6 @@ Copiez les fichiers des recettes dont la page a besoin, depuis ce dossier, en ga
 | Field | `field/templates/components/` | `templates/components/` |
 | Item | `item/templates/components/` | `templates/components/` |
 | Kbd | `kbd/templates/components/` | `templates/components/` |
-| NativeSelect | `native-select/templates/components/` | `templates/components/` |
 | Progress | `progress/templates/components/` | `templates/components/` |
 | RadioGroup | `radio-group/templates/components/` | `templates/components/` |
 | ScrollArea | `scroll-area/templates/components/` | `templates/components/` |

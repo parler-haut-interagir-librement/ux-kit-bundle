@@ -2,8 +2,8 @@
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-kit-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-kit-bundle)
 
-**PHIL UX kit for the Symfony UX Toolkit: the same recipes as the Shadcn kit, styled with phil-ux, installed with
-`ux:install --kit`.**
+**Accessible components for the Symfony UX Toolkit: Twig recipes styled with phil-ux, responsive images included,
+installed with `ux:install --kit`.**
 
 The kit is a directory of recipes laid out as the Symfony UX Toolkit expects, its `manifest.json` at the root. Each
 recipe is a Twig component — and its Stimulus controller when it moves —, which `ux:install` copies into the
@@ -11,9 +11,8 @@ application, where it becomes the application's own code. The look comes from ph
 [`phil/ux-css`](https://github.com/parler-haut-interagir-librement/ux-css), on which every recipe depends; the recipes
 bring only their Twig and their Stimulus.
 
-The kit takes the recipe names, props, blocks and Stimulus controllers of the Shadcn kit, so that a bundle works with
-either kit, and adds recipes of its own. Their Tailwind versions, under the same names and props, are the kit
-[`phil/ux-kit-shadcn`](https://github.com/parler-haut-interagir-librement/ux-kit-shadcn).
+The recipes that came from the Shadcn kit keep its names; their props follow the shared vocabularies of PHIL UX. It is
+the only kit the PHIL bundles draw with.
 
 ## Status
 
@@ -41,7 +40,7 @@ either kit, and adds recipes of its own. Their Tailwind versions, under the same
 | [Popover](popover/README.md) | component | A panel opened by a button, on the HTML popover API: it opens and closes, Escape and a click outside close it, without JavaScript; the controller places it next to its button. | Implemented and tested |
 | [QrCode](qr-code/README.md) | component | A QR code in a figure, with what it holds written beside it, a link for a web address, drawn on the server by `phil/qr-code-bundle`. | Implemented and tested |
 | [Tabs](tabs/README.md) | component | Tabs over panels. Without JavaScript every panel shows; with it, one at a time, the arrows, Home and End moving between the tabs. | Implemented and tested |
-| [Accordion](accordion/README.md) | component | Sections that open and close, on `details` and `summary`: they work without JavaScript, the browser keeping one open at a time; the controller adds the arrows, Home and End. | Implemented and tested |
+| [Accordion](accordion/README.md) | component | Sections that open and close, on `details` and `summary`, with no script: the browser keeps one open at a time through the `name` its items share. | Implemented and tested |
 | [Dialog](dialog/README.md) | component | A modal window, on the native `dialog` element and its invokers: the browser makes the page inert, keeps the focus inside, closes it on Escape and gives the focus back. | Implemented and tested |
 | [Sheet](sheet/README.md) | component | A panel sliding from an edge of the screen: a `Dialog` that keeps to one side, with the same controller. | Implemented and tested |
 | [Switch](switch/README.md) | component | An on and off control: a checkbox with the role `switch`, which the browser checks and submits without JavaScript. | Implemented and tested |
@@ -55,7 +54,7 @@ either kit, and adds recipes of its own. Their Tailwind versions, under the same
 | [Avatar](avatar/README.md) | component | The picture of a person, over the initials that show when it is missing or broken, without script. | Implemented and tested |
 | [Input](input/README.md) | component | A text field; any attribute reaches the element. | Implemented and tested |
 | [Label](label/README.md) | component | The name of a form control. | Implemented and tested |
-| [Select](select/README.md) | component | A list of options to choose one from, submitted as a field of the form when it has a `name`. For a page without JavaScript, the `select` element is styled by phil-ux on its own. | Implemented and tested |
+| [Select](select/README.md) | component | The `select` element of the browser, customizable under `appearance: base-select`, with no JavaScript. | Implemented and tested |
 | [Separator](separator/README.md) | component | A line between two parts of a page. | Implemented and tested |
 | [Textarea](textarea/README.md) | component | A field of several lines. | Implemented and tested |
 | [Checkbox](checkbox/README.md) | component | A checkbox, drawn by phil-ux. | Implemented and tested |
@@ -69,7 +68,6 @@ either kit, and adds recipes of its own. Their Tailwind versions, under the same
 | [ErrorSummary](error-summary/README.md) | component | The errors of a form gathered above it, each a link to its control, focused once shown. | Implemented and tested |
 | [Item](item/README.md) | component | One entry of a list: its media, its title and description, its actions. | Implemented and tested |
 | [Kbd](kbd/README.md) | component | A key of the keyboard, or the keys of a shortcut, on `kbd`. | Implemented and tested |
-| [NativeSelect](native-select/README.md) | component | The `select` element of the browser, dressed by phil-ux. | Implemented and tested |
 | [Progress](progress/README.md) | component | The progress of a task, on the native `progress` element. | Implemented and tested |
 | [RadioGroup](radio-group/README.md) | component | Radio buttons sharing a name, which the browser moves between with the arrows. | Implemented and tested |
 | [ScrollArea](scroll-area/README.md) | component | A box whose content scrolls inside it, a region the keyboard reaches when named. | Implemented and tested |
@@ -93,6 +91,7 @@ either kit, and adds recipes of its own. Their Tailwind versions, under the same
 | [FileInput](file-input/README.md) | component | A file field that also takes a drop, listing what it holds with the size of each. | Implemented and tested |
 | [Tag](tag/README.md) | component | A short label, which a button can take away. | Implemented and tested |
 | [RelativeTime](relative-time/README.md) | component | A moment written by the server as a date, then by a script as the time from now, which it keeps right. | Implemented and tested |
+| [Time](time/README.md) | component | A date, a time or both, written whole by the server in the language of the page, in a `time` machines read; with `isLocal`, written again in the reader's zone and said to be theirs. | Implemented and tested |
 | [ProgressRing](progress-ring/README.md) | component | Progress as a ring, with the percentage in its centre. Pure CSS and SVG. | Implemented and tested |
 | [Sparkline](sparkline/README.md) | component | A small line of values, drawn by the server. | Implemented and tested |
 | [BeforeAfter](before-after/README.md) | component | Two pictures one above the other, the first cut where a slider says. | Implemented and tested |
@@ -138,7 +137,11 @@ php bin/console ux:install coming-soon --kit=github.com/parler-haut-interagir-li
 Symfony UX Twig Component 3.7 or later; Symfony UX Toolkit 3.9.1 or later to install the recipes; the StimulusBundle for
 the recipes that move and the blurred preview of `Image`; `twig/extra-bundle`, `twig/html-extra`, `symfony/web-link`
 and the bundle of this package for `Image`, which lists the hosts whose images a page may show; `phil/qr-code-bundle`
-for `QrCode`; Symfony UX Chart.js for `ChartJs`; the phil-ux stylesheet of `phil/ux-css`.
+for `QrCode`; Symfony UX Chart.js for `ChartJs`; `twig/intl-extra` and the `intl` extension of PHP for `Time`; the
+Translation component and the bundle of this package, registered, for the recipes whose words come from its
+`phil_ux_kit` catalogs: `AutosaveStatus`, `Breadcrumb`, `ColorPicker`, `CopyButton`, `DatePicker`, `Dialog`,
+`FileInput`, `NumberInput`, `Pagination`, `Rating`, `Sheet`, `SkipLink`, `Spinner`, `Tag`, `ThemeSwitcher` and `Time`,
+which require Symfony UX Twig Component 3.9; the phil-ux stylesheet of `phil/ux-css`.
 
 ## Contributing
 

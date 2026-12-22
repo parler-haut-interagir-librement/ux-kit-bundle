@@ -28,22 +28,42 @@ final class InteractiveRecipesTest extends KitTestCase
         self::assertStringContainsString('aria-orientation="vertical" data-variant="line"', $html);
     }
 
-    public function testAnAccordionOnDetailsAndSummary(): void
+    public function testAnAccordionOnDetailsAndSummaryWithoutAScript(): void
     {
         self::assertSame(
-            '<div id="f" data-slot="accordion" data-accordion-multiple-value="false" data-accordion-orientation-value="vertical" data-orientation="vertical" class="isAccordion" data-controller="accordion"><details data-slot="accordion-item" data-accordion-target="item" data-value="a" data-disabled="false" name="f" open class="isAccordionItem"><summary id="f-a-trigger" data-slot="accordion-trigger" data-accordion-target="trigger" data-orientation="vertical" class="isAccordionTrigger" data-action="click-&gt;accordion#toggle keydown-&gt;accordion#handleKeydown">A</summary><div id="f-a-content" data-slot="accordion-content" data-accordion-target="content" role="region" aria-labelledby="f-a-trigger" class="isAccordionContent">1</div></details><details data-slot="accordion-item" data-accordion-target="item" data-value="b" data-disabled="true" name="f" inert class="isAccordionItem">x</details></div>',
+            '<div id="f" data-slot="accordion"><details data-slot="accordion-item" data-value="a" name="f" open><summary id="f-a-trigger" data-slot="accordion-trigger">A</summary><div id="f-a-content" data-slot="accordion-content" role="region" aria-labelledby="f-a-trigger">1</div></details><details data-slot="accordion-item" data-value="b" name="f" inert>x</details></div>',
             $this->render('<twig:Accordion id="f" defaultValue="a"><twig:Accordion:Item value="a"><twig:Accordion:Trigger>A</twig:Accordion:Trigger><twig:Accordion:Content>1</twig:Accordion:Content></twig:Accordion:Item><twig:Accordion:Item value="b" :disabled="true">x</twig:Accordion:Item></twig:Accordion>'),
         );
     }
 
     public function testAnAccordionOfSeveralOpenItemsIsNotExclusive(): void
     {
-        $html = $this->render('<twig:Accordion id="f" :multiple="true" :defaultValue="[\'a\', \'b\']" orientation="horizontal"><twig:Accordion:Item value="a">x</twig:Accordion:Item><twig:Accordion:Item value="b">y</twig:Accordion:Item><twig:Accordion:Item value="c" :open="true">z</twig:Accordion:Item><twig:Accordion:Item value="d">w</twig:Accordion:Item></twig:Accordion>');
+        $html = $this->render('<twig:Accordion id="f" :multiple="true" :defaultValue="[\'a\', \'b\']"><twig:Accordion:Item value="a">x</twig:Accordion:Item><twig:Accordion:Item value="b">y</twig:Accordion:Item><twig:Accordion:Item value="c" :open="true">z</twig:Accordion:Item><twig:Accordion:Item value="d">w</twig:Accordion:Item></twig:Accordion>');
 
         self::assertStringNotContainsString(' name=', $html);
-        self::assertSame(3, substr_count($html, ' open class="isAccordionItem">'));
-        self::assertStringContainsString('data-accordion-multiple-value="true"', $html);
-        self::assertStringContainsString('data-accordion-orientation-value="horizontal"', $html);
+        self::assertSame(3, substr_count($html, ' open>'));
+        self::assertStringContainsString('<details data-slot="accordion-item" data-value="d">', $html);
+    }
+
+    public function testAnAccordionOpensNothingByDefaultAndWritesTheAttributesGiven(): void
+    {
+        $html = $this->render('<twig:Accordion id="f" class="isWide" data-test="1"><twig:Accordion:Item value="a" class="i"><twig:Accordion:Trigger class="t">A</twig:Accordion:Trigger><twig:Accordion:Content class="c">1</twig:Accordion:Content></twig:Accordion:Item><twig:Accordion:Item value="b">y</twig:Accordion:Item></twig:Accordion>');
+
+        self::assertStringNotContainsString(' open', $html);
+        self::assertStringNotContainsString(' inert', $html);
+        self::assertStringNotContainsString('controller', $html);
+        self::assertStringContainsString('<div id="f" data-slot="accordion" class="isWide" data-test="1">', $html);
+        self::assertStringContainsString('<details data-slot="accordion-item" data-value="a" name="f" class="i">', $html);
+        self::assertStringContainsString('<summary id="f-a-trigger" data-slot="accordion-trigger" class="t">', $html);
+        self::assertStringContainsString('role="region" aria-labelledby="f-a-trigger" class="c">', $html);
+    }
+
+    public function testAnAccordionOpensTheValueGivenAloneNotAPrefixOfIt(): void
+    {
+        $html = $this->render('<twig:Accordion id="f" defaultValue="ab"><twig:Accordion:Item value="a">x</twig:Accordion:Item><twig:Accordion:Item value="ab">y</twig:Accordion:Item></twig:Accordion>');
+
+        self::assertStringContainsString('data-value="a" name="f">', $html);
+        self::assertStringContainsString('data-value="ab" name="f" open>', $html);
     }
 
     public function testACarouselScrollsWithoutItsController(): void
@@ -52,7 +72,7 @@ final class InteractiveRecipesTest extends KitTestCase
 
         self::assertStringStartsWith('<div role="region" aria-roledescription="carousel" tabindex="0" data-slot="carousel" data-orientation="horizontal" data-align="center" data-carousel-orientation-value="horizontal" data-carousel-options-value="{&quot;align&quot;:&quot;center&quot;,&quot;loop&quot;:false}" data-carousel-autoplay-value="0" data-carousel-pause-label-value="Pause" data-carousel-play-label-value="Play" data-carousel-slide-label-value="{index} of {count}" class="isCarouselFrame hasCenteredSlides" aria-label="Photos" data-controller="carousel" data-action="keydown-&gt;carousel#handleKeydown', $html);
         self::assertStringContainsString('<div class="isCarouselViewport" data-slot="carousel-content" data-carousel-target="viewport" data-action="scroll->carousel#update:passive"><div class="isCarouselTrack"><div role="group" aria-roledescription="slide" data-slot="carousel-item" class="isCarouselSlide">1</div></div></div>', $html);
-        self::assertStringContainsString('data-slot="carousel-previous" data-variant="outline" data-size="icon-sm" class="isOutline hasIcon isIconOnly isSmall isCarouselPrevious" type="button" hidden="" data-carousel-target="previous" data-action="click-&gt;carousel#scrollPrev"><span aria-hidden="true">&lsaquo;</span><span class="isVisuallyHidden">Previous slide</span></button>', $html);
+        self::assertStringContainsString('data-slot="carousel-previous" class="isOutline hasIcon isIconOnly isSmall isCarouselPrevious" type="button" hidden="" data-carousel-target="previous" data-action="click-&gt;carousel#scrollPrev"><span aria-hidden="true">&lsaquo;</span><span class="isVisuallyHidden">Previous slide</span></button>', $html);
         self::assertStringContainsString('data-carousel-target="next" data-action="click-&gt;carousel#scrollNext"><span aria-hidden="true">&rsaquo;</span><span class="isVisuallyHidden">Next slide</span></button>', $html);
         self::assertStringNotContainsString('carousel-toggle', $html);
     }

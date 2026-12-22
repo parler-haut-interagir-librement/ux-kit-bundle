@@ -6,6 +6,104 @@ All notable changes to `phil/ux-kit-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.10.0-alpha - 2026-12-22
+
+### Added
+
+- The `Time` recipe: a date, a time or both, written whole by ICU in the language of the page (`format_datetime` of
+  `twig/intl-extra`) in the styles of `dateStyle` and `timeStyle`, inside a `time` whose `datetime` is the instant, or
+  the day for a date alone, without a class, dressed by the base of `phil/ux-css`; never `Y-m-d` or `H:i` written by
+  hand. `hasZone` names the zone after the time, short or long; `locale` writes another language, in `lang`. With
+  `isLocal`, the controller `time` writes the moment again in the zone of the browser and says it is the reader's time;
+  without a script, the server's time stays with its zone named. Its words come from the core `time_core.js`, without
+  Stimulus or the DOM, tested on its own. Nothing is written for a missing moment. The recipe's `component.json`
+  describes its props, states, edge cases and tests.
+- The catalogs of the `phil_ux_kit` domain, in English and in French, under `translations/`: the bundle gives the
+  words of the recipes to the application, which overrides any of them in its own catalog. `Time` is the first to use
+  them, through `|trans`.
+- The `component.json` of `Button` and of `Alert`, checked against their templates like that of `Time`.
+- The page of the browser tests shows each colour and look of `Button`, each `Alert` with and without a role, and
+  `Time`, its controller registered: axe-core audits them in each mode, against WCAG 2.2 A and AA, and the suite checks
+  the roles of the alerts, their dressing without a class, and a busy button keeping its focus.
+
+### Changed
+
+- **Break.** The words of `Dialog`, `Sheet`, `Breadcrumb`, `SkipLink`, `ThemeSwitcher`, `CopyButton`, `Spinner`,
+  `AutosaveStatus`, `Tag`, `NumberInput`, `FileInput`, `ColorPicker`, `DatePicker` and `Rating` come from the
+  `phil_ux_kit` catalogs, in English and in French, through `|trans`, so that a page in French no longer reads `Close` or
+  `Previous month`: their props, `closeLabel`, `label`, `starLabel` and the others, are `null` by default. The English
+  words are unchanged. The note of `Rating` is written in the language of the page (`3,5 sur 5`), and the names of the
+  ends of a range of `DatePicker` in that of its dates, `locale`; its controller holds no English text any more. These
+  recipes require `symfony/translation`, the bundle registered, without which the key of the message is written, and
+  `symfony/ux-twig-component` `^3.9`; those with a controller, `symfony/stimulus-bundle` `^3.9`.
+- **Break.** The words of `Pagination` come from the `phil_ux_kit` catalogs, in English and in French, through `|trans`:
+  `label` and `text` are `null` by default, and the recipe requires `symfony/translation` and the bundle. In English,
+  the links read `Previous page` and `Next page` rather than `Go to previous page` and `Go to next page`.
+  `Pagination:Previous` and `Pagination:Next` without an `href`, or with a null or empty one, write `role="link"` and
+  `aria-disabled="true"`: the end of the list keeps its place, out of the focus. The recipe requires
+  `symfony/ux-twig-component` `^3.9`, and its `component.json` describes it.
+- **Break.** `Select` is the `select` element of the browser, customizable where `phil/ux-css` turns on
+  `appearance: base-select`: the list made of a popover, its hidden `select` and the controller `select` are gone, and
+  so are the parts `Select:Trigger`, `Select:Value`, `Select:Content`, `Select:Group`, `Select:Label`, `Select:Item`
+  and `Select:Separator` and the props `id`, `name`, `value`, `disabled`, `required` and `open`, now attributes of the
+  `select`. Its options are `Select:Option`, chosen by `selected`, and `Select:OptGroup`; `size="sm"` writes
+  `data-size="sm"` and no class. Inside a `Field` with `for`, it takes the field's identifier and links. The recipe
+  requires `symfony/ux-twig-component` `^3.9` alone, and its `component.json` describes it.
+- **Break.** `Accordion` keeps one item open through the `name` its `details` share, the browser's exclusive
+  accordion, with no script (DA-09): the controller `accordion` is gone, with the arrows, Home and End it added between
+  the summaries; Tab moves between them, Enter and Space open them. The `orientation` prop, which only steered those
+  keys, is gone too. The accordion and its parts write no class nor Stimulus attribute any more, dressed by their
+  `data-slot` in `phil/ux-css`; `data-disabled` is gone, the disabled item stays `inert`. The recipe requires
+  `symfony/ux-twig-component` `^3.9` alone, and its `component.json` describes it.
+- **Break.** `Button` takes the shared vocabulary of colours in `variant`: `primary` (the default), `secondary`,
+  `success`, `warning`, `danger` and `neutral`. `destructive` becomes `danger` and `default` becomes `primary`, without
+  an alias: an unknown value fails the rendering where Twig is strict. `outline`, `ghost` and `link` stay in `variant`
+  until they become props of their own. The primary button writes no class, dressed by its element; a link keeps
+  `isButton`. `data-variant` and `data-size` are gone. `loading` writes `aria-busy="true"` alone, without `isLoading`,
+  and the button stays enabled. `AlertDialog:Action` is `primary` by default.
+- **Break.** `Alert` takes the shared vocabulary of colours in `variant`: `neutral` (the default), `primary`,
+  `secondary`, `success`, `warning` and `danger`; `destructive` becomes `danger` and `default` becomes `neutral`,
+  without an alias. It takes no role of its own any more: a notice rendered with the page is read in its flow, the page giving
+  `role="status"` to one written later and `role="alert"` only to an urgent one. The alert and its parts are dressed by
+  their `data-slot`, without `isAlert`, `isAlertTitle`, `isAlertDescription` or `isAlertAction`; `data-variant` is gone.
+- The manifests of `Button`, `Alert` and `Time` require `symfony/ux-twig-component`, and `Time`
+  `symfony/stimulus-bundle`, at `^3.9`.
+- The test of the page of the browser tests accepts a part dressed by its element, a button, or by its `data-slot`.
+- The development requirements take `phil/structured-data` 0.2, the minor version published on 2026-12-18, and no
+  earlier one.
+
+### Removed
+
+- **Break.** The `NativeSelect` recipe, merged into `Select`: `NativeSelect`, `NativeSelect:Option` and
+  `NativeSelect:OptGroup` become `Select`, `Select:Option` and `Select:OptGroup`, and their `data-slot` `select`,
+  `select-option` and `select-optgroup`.
+- The companion kit `phil/ux-kit-shadcn`, abandoned: the kit no longer promises the props and controllers of the Shadcn
+  kit, only its names; the PHIL bundles draw with this kit alone.
+
+### Fixed
+
+- `LoginForm` no longer takes the focus by default: it stays at the start of the page, where the skip link is the first
+  stop of the keyboard (WCAG 2.4.1); `:autofocus="true"` puts it in the form, on a page that is only the form. The
+  browser test of `SkipLink` failed at the first Tab, the focus already on the password of the form of the page.
+- `BrowserTestCase::open()` empties the session storage of the page before the next one: what a page counts, as the
+  celebrations of the session, no longer carries over from one test to the next. The test of the effects drawn since
+  the wave plays each in full: from the fourth of a session, a few reactions or hands could come into view for less
+  than a reading of the canvas takes, or not at all, and it timed out one run in three.
+- `phil:ux-kit:migrate-images` shows an element with its accents whole: in a process that had set a UTF-8 locale on
+  macOS, the second byte of `à` was read as a space, and the line printed was not valid UTF-8.
+- A festivity whose timezone differs from the clock's starts at its midnight around a change of time, when the clock
+  runs in a timezone that has one: it was an hour off.
+
+### Security
+
+- Requires `twig/twig` 3.32.1: the security release of Twig of 2026-12-21 fixes the advisories on the earlier versions,
+  which are no longer accepted. The advisories fixed: `CVE-2026-156287` (high), `CVE-2026-156288`, `CVE-2026-156285` and
+  `CVE-2026-156286`.
+- The origin of a `srcset` and `phil:ux-kit:migrate-images` cut at the spaces of HTML alone, named, whatever the
+  locale: in a process that had set a UTF-8 locale on macOS, `\s` read the second byte of `à` as a space, so that
+  `/à//tracker.example.com/a.jpg` held an address of another host and was refused, and an unquoted value holding `à` was
+  cut and its image left without a proposal. The no-break space is no space of HTML either.
+
 ## 0.9.1-alpha - 2026-12-18
 
 ### Added

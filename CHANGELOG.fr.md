@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1df19b3bec1c1c95a99496297f63884abc45cf7b98f425dc5dd70e7924cf7518 -->
+<!-- phil-dev source-sha256=b5e679ddec7074783f25fb50b9dbf4ee7c65640d160e853c349aebd70698a7d3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,108 @@
 Tous les changements notables de `phil/ux-kit-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.10.0-alpha - 2026-12-22
+
+### Ajouté
+
+- La recette `Time` : une date, une heure ou les deux, écrites en entier par ICU dans la langue de la page
+  (`format_datetime` de `twig/intl-extra`) dans les styles de `dateStyle` et `timeStyle`, dans un `time` dont le
+  `datetime` est l'instant, ou le jour pour une date seule, sans classe, habillé par la base de `phil/ux-css` ; jamais
+  de `Y-m-d` ni de `H:i` écrits à la main. `hasZone` nomme le fuseau après l'heure, en court ou en long ; `locale` écrit
+  une autre langue, dans `lang`. Avec `isLocal`, le contrôleur `time` réécrit le moment dans le fuseau du navigateur et
+  dit que c'est l'heure du lecteur ; sans script, l'heure du serveur reste, son fuseau nommé. Ses mots viennent du noyau
+  `time_core.js`, sans Stimulus ni DOM, testé seul. Rien n'est écrit pour un moment manquant. Le `component.json` de la
+  recette décrit ses props, ses états, ses cas limites et ses tests.
+- Les catalogues du domaine `phil_ux_kit`, en anglais et en français, sous `translations/` : le bundle donne les mots
+  des recettes à l'application, qui remplace n'importe lequel dans son propre catalogue. `Time` est la première à s'en
+  servir, par `|trans`.
+- Le `component.json` de `Button` et d'`Alert`, vérifiés contre leurs gabarits comme celui de `Time`.
+- La page des tests navigateur montre chaque couleur et chaque apparence de `Button`, chaque `Alert` avec et sans rôle,
+  et `Time`, son contrôleur enregistré : axe-core les audite dans chaque mode, contre WCAG 2.2 A et AA, et la suite
+  vérifie les rôles des alertes, leur habillage sans classe, et un bouton occupé qui garde son focus.
+
+### Modifié
+
+- **Rupture.** Les mots de `Dialog`, `Sheet`, `Breadcrumb`, `SkipLink`, `ThemeSwitcher`, `CopyButton`, `Spinner`,
+  `AutosaveStatus`, `Tag`, `NumberInput`, `FileInput`, `ColorPicker`, `DatePicker` et `Rating` viennent des catalogues
+  `phil_ux_kit`, en anglais et en français, par `|trans`, pour qu'une page en français ne lise plus `Close` ni
+  `Previous month` : leurs props, `closeLabel`, `label`, `starLabel` et les autres, valent `null` par défaut. Les mots
+  anglais ne changent pas. La note de `Rating` s'écrit dans la langue de la page (`3,5 sur 5`), et les noms des bouts
+  d'une plage de `DatePicker` dans celle de ses dates, `locale` ; son contrôleur ne contient plus de texte anglais. Ces
+  recettes exigent `symfony/translation`, le bundle enregistré, sans lequel la clé du message s'écrit, et
+  `symfony/ux-twig-component` `^3.9` ; celles qui ont un contrôleur, `symfony/stimulus-bundle` `^3.9`.
+- **Rupture.** Les mots de `Pagination` viennent des catalogues `phil_ux_kit`, en anglais et en français, par `|trans` :
+  `label` et `text` valent `null` par défaut, et la recette exige `symfony/translation` et le bundle. En anglais, les
+  liens se lisent `Previous page` et `Next page` plutôt que `Go to previous page` et `Go to next page`.
+  `Pagination:Previous` et `Pagination:Next` sans `href`, ou avec un `href` nul ou vide, écrivent `role="link"` et
+  `aria-disabled="true"` : le bout de la liste garde sa place, hors du focus. La recette exige
+  `symfony/ux-twig-component` `^3.9`, et son `component.json` la décrit.
+- **Rupture.** `Select` est l'élément `select` du navigateur, personnalisable là où `phil/ux-css` active
+  `appearance: base-select` : la liste faite d'une bulle, son `select` caché et le contrôleur `select` disparaissent,
+  comme les parties `Select:Trigger`, `Select:Value`, `Select:Content`, `Select:Group`, `Select:Label`, `Select:Item` et
+  `Select:Separator` et les props `id`, `name`, `value`, `disabled`, `required` et `open`, devenues des attributs du
+  `select`. Ses options sont `Select:Option`, choisie par `selected`, et `Select:OptGroup` ; `size="sm"` écrit
+  `data-size="sm"` et aucune classe. Dans un `Field` avec `for`, il prend l'identifiant et les liens du champ. La
+  recette exige `symfony/ux-twig-component` `^3.9` seul, et son `component.json` la décrit.
+- **Rupture.** `Accordion` garde un seul élément ouvert par le `name` que partagent ses `details`, l'accordéon exclusif
+  du navigateur, sans script (DA-09) : le contrôleur `accordion` disparaît, avec les flèches, Début et Fin qu'il
+  ajoutait entre les résumés ; Tab passe de l'un à l'autre, Entrée et Espace les ouvrent. La prop `orientation`, qui ne
+  guidait que ces touches, disparaît aussi. L'accordéon et ses parties n'écrivent plus ni classe ni attribut Stimulus,
+  habillés par leur `data-slot` dans `phil/ux-css` ; `data-disabled` disparaît, l'élément désactivé reste `inert`. La
+  recette n'exige plus que `symfony/ux-twig-component` `^3.9`, et son `component.json` la décrit.
+- **Rupture.** `Button` prend le vocabulaire partagé des couleurs dans `variant` : `primary` (par défaut), `secondary`,
+  `success`, `warning`, `danger` et `neutral`. `destructive` devient `danger` et `default` devient `primary`, sans
+  alias : une valeur inconnue fait échouer le rendu là où Twig est strict. `outline`, `ghost` et `link` restent dans
+  `variant` jusqu'à ce qu'elles deviennent des props à elles. Le bouton principal n'écrit aucune classe, habillé par son
+  élément ; un lien garde `isButton`. `data-variant` et `data-size` disparaissent. `loading` écrit `aria-busy="true"`
+  seul, sans `isLoading`, et le bouton reste actif. `AlertDialog:Action` est `primary` par défaut.
+- **Rupture.** `Alert` prend le vocabulaire partagé des couleurs dans `variant` : `neutral` (par défaut), `primary`,
+  `secondary`, `success`, `warning` et `danger` ; `destructive` devient `danger` et `default` devient `neutral`, sans
+  alias. Elle ne prend plus de rôle d'elle-même : un avis rendu avec la page se lit dans son fil, la page donnant
+  `role="status"` à un avis écrit plus tard et `role="alert"` seulement à un avis urgent. L'alerte et ses parties sont
+  habillées par leur `data-slot`, sans `isAlert`, `isAlertTitle`, `isAlertDescription` ni `isAlertAction` ;
+  `data-variant` disparaît.
+- Les manifestes de `Button`, d'`Alert` et de `Time` exigent `symfony/ux-twig-component`, et `Time`
+  `symfony/stimulus-bundle`, en `^3.9`.
+- Le test de la page des tests navigateur admet une partie habillée par son élément, un bouton, ou par son `data-slot`.
+- Les dépendances de développement prennent `phil/structured-data` 0.2, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
+
+### Retiré
+
+- **Rupture.** La recette `NativeSelect`, fondue dans `Select` : `NativeSelect`, `NativeSelect:Option` et
+  `NativeSelect:OptGroup` deviennent `Select`, `Select:Option` et `Select:OptGroup`, et leurs `data-slot` `select`,
+  `select-option` et `select-optgroup`.
+- Le kit compagnon `phil/ux-kit-shadcn`, abandonné : le kit ne promet plus les props et les contrôleurs du kit Shadcn,
+  seulement ses noms ; les bundles PHIL ne dessinent qu'avec ce kit.
+
+### Corrigé
+
+- `LoginForm` ne prend plus le focus par défaut : il reste au début de la page, où le lien d'évitement est le premier
+  arrêt du clavier (WCAG 2.4.1) ; `:autofocus="true"` le met dans le formulaire, dans une page qui n'est que le
+  formulaire. Le test navigateur de `SkipLink` échouait au premier Tab, le focus déjà sur le mot de passe du formulaire
+  de la page.
+- `BrowserTestCase::open()` vide le stockage de session de la page avant la suivante : ce qu'une page compte, comme les
+  célébrations de la session, ne passe plus d'un test à l'autre. Le test des effets dessinés depuis la vague joue
+  chacun en entier : dès la quatrième d'une session, quelques réactions ou mains pouvaient entrer dans le cadre moins
+  longtemps qu'une lecture du canevas ne dure, ou pas du tout, et il dépassait son délai une fois sur trois.
+- `phil:ux-kit:migrate-images` montre un élément avec ses accents entiers : dans un processus qui avait réglé une locale
+  UTF-8 sous macOS, le deuxième octet de `à` était lu comme une espace, et la ligne affichée n'était pas de l'UTF-8
+  valide.
+- Une fête dont le fuseau diffère de celui de l'horloge commence à son minuit autour d'un changement d'heure, quand
+  l'horloge est dans un fuseau qui en a un : l'écart était d'une heure.
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
+- L'origine d'un `srcset` et `phil:ux-kit:migrate-images` coupent aux seules espaces de HTML, nommées, quelle que soit
+  la locale : dans un processus qui avait réglé une locale UTF-8 sous macOS, `\s` lisait le deuxième octet de `à` comme
+  une espace, si bien que `/à//tracker.example.com/a.jpg` contenait l'adresse d'un autre hôte et était refusé, et qu'une
+  valeur sans guillemets contenant `à` était coupée et son image laissée sans proposition. L'espace insécable n'est pas
+  non plus une espace de HTML.
 
 ## 0.9.1-alpha - 2026-12-18
 

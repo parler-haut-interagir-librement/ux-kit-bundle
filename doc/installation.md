@@ -84,7 +84,6 @@ Copy the files of the recipes the page needs, from this directory, keeping their
 | Tabs | `tabs/templates/components/` | `templates/components/` |
 | Tabs | `tabs/assets/controllers/` | `assets/controllers/` |
 | Accordion | `accordion/templates/components/` | `templates/components/` |
-| Accordion | `accordion/assets/controllers/` | `assets/controllers/` |
 | Dialog | `dialog/templates/components/` | `templates/components/` |
 | Dialog | `dialog/assets/controllers/` | `assets/controllers/` |
 | Sheet | `sheet/templates/components/` | `templates/components/` |
@@ -119,6 +118,8 @@ Copy the files of the recipes the page needs, from this directory, keeping their
 | Tag | `tag/assets/controllers/` | `assets/controllers/` |
 | RelativeTime | `relative-time/templates/components/` | `templates/components/` |
 | RelativeTime | `relative-time/assets/controllers/` | `assets/controllers/` |
+| Time | `time/templates/components/` | `templates/components/` |
+| Time | `time/assets/controllers/` | `assets/controllers/` |
 | ProgressRing | `progress-ring/templates/components/` | `templates/components/` |
 | Sparkline | `sparkline/templates/components/` | `templates/components/` |
 | BeforeAfter | `before-after/templates/components/` | `templates/components/` |
@@ -139,7 +140,6 @@ Copy the files of the recipes the page needs, from this directory, keeping their
 | Input | `input/templates/components/` | `templates/components/` |
 | Label | `label/templates/components/` | `templates/components/` |
 | Select | `select/templates/components/` | `templates/components/` |
-| Select | `select/assets/controllers/` | `assets/controllers/` |
 | Separator | `separator/templates/components/` | `templates/components/` |
 | Textarea | `textarea/templates/components/` | `templates/components/` |
 | Checkbox | `checkbox/templates/components/` | `templates/components/` |
@@ -153,7 +153,6 @@ Copy the files of the recipes the page needs, from this directory, keeping their
 | Field | `field/templates/components/` | `templates/components/` |
 | Item | `item/templates/components/` | `templates/components/` |
 | Kbd | `kbd/templates/components/` | `templates/components/` |
-| NativeSelect | `native-select/templates/components/` | `templates/components/` |
 | Progress | `progress/templates/components/` | `templates/components/` |
 | RadioGroup | `radio-group/templates/components/` | `templates/components/` |
 | ScrollArea | `scroll-area/templates/components/` | `templates/components/` |

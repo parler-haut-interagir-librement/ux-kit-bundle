@@ -346,9 +346,9 @@ controller shows it; each button works without it. Of the `attributes` of an opt
 
 | Prop | Default | |
 |---|---|---|
-| `discardLabel` | `Discard the draft` | The button that puts the shown values back and forgets the draft |
-| `dismissLabel` | `Keep it` | The button that hides the notice and keeps the values in the form |
-| `useServerLabel` | `Use the newer draft` | The button that puts the newer draft of another device or tab in the form |
+| `discardLabel` | `null` | The button that puts the shown values back and forgets the draft; `autosave_status.discard` when null |
+| `dismissLabel` | `null` | The button that hides the notice and keeps the values in the form; `autosave_status.dismiss` when null |
+| `useServerLabel` | `null` | The button that puts the newer draft of another device or tab in the form; `autosave_status.use_server` when null |
 
 ## ComingSoon
 
@@ -379,8 +379,9 @@ controller shows it; each button works without it. Of the `attributes` of an opt
 ## LoginForm
 
 `<twig:LoginForm>`: a `section` of class `isCard isLoginForm`, its form of plain elements posting the field names the
-form login of Symfony Security reads. The focus starts on the user name, or on the password when the user name is
-written back; the error is a live alert, which both fields name.
+form login of Symfony Security reads. By default the focus stays at the start of the page, where the skip link is the
+first stop of the keyboard (WCAG 2.4.1); on a page that is only the form, `:autofocus="true"` starts it on the user
+name, or on the password when the user name is written back. The error is a live alert, which both fields name.
 
 | Prop | Default | |
 |---|---|---|
@@ -391,6 +392,7 @@ written back; the error is a live alert, which both fields name.
 | `usernameField`, `passwordField` | `'_username'`, `'_password'` | The names of the fields |
 | `usernameType` | `'username'` | `email` for an email field and its autocompletion |
 | `lastUsername` | `''` | The user name written back |
+| `autofocus` | `false` | The focus in the form when the page opens |
 | `error` | `null` | The message of the last failed attempt, translated; empty is none |
 | `csrfToken`, `csrfField` | `null`, `'_csrf_token'` | The CSRF token and the name of its hidden field |
 | `rememberLabel`, `rememberField` | `null`, `'_remember_me'` | A "remember me" checkbox, left out without its label |
@@ -426,14 +428,17 @@ values are written back after a refused submission, never a password.
 |---|---|
 | `content` | More fields before the button: the acceptance of the terms, a consent |
 
-## The recipes of the Shadcn kit
+## The recipes named after the Shadcn kit
 
-These recipes take the names, props, blocks and Stimulus controllers of the Shadcn kit of the Toolkit; a bundle renders
-them with either kit. Their HTML is built on elements and on the classes of phil-ux. The classes of the
-Shadcn sizes and variants: `default` is `isPrimary`, `secondary` `isSecondary`, `destructive` `isDanger`, `outline`
-`isOutline`, `ghost` `isGhost` and `link` `isLink`; `xs` and `sm` are `isSmall`, `lg` `isLarge`, the `icon` sizes
-`hasIcon isIconOnly`.
-The texts of a recipe are props or blocks, in English by default, to give in the language of the page.
+These recipes keep the names of the Shadcn kit of the Toolkit, where they came from. Their HTML is built on elements
+and on the classes of phil-ux. The classes of the sizes and variants: `secondary` is `isSecondary`, `outline` `isOutline`, `ghost` `isGhost` and `link`
+`isLink`; `xs` and `sm` are `isSmall`, `lg` `isLarge`, the `icon` sizes `hasIcon isIconOnly`. `Button` and `Alert`
+take the shared vocabulary of colours instead (below).
+The texts of a recipe are props or blocks. A `null` prop whose line names a message, such as `dialog.close`, takes it
+from the `phil_ux_kit` catalogs of the bundle, in English and in French, in the language of the page; the application
+overrides any of them in its own catalog. Such a recipe requires the Translation component and the bundle registered,
+without which the key would be written in place of the words. The other texts are in English by default, to give in the
+language of the page.
 
 ## Badge
 
@@ -455,14 +460,20 @@ setting `--phil-badge-color` works everywhere. A strict Content Security Policy 
 
 A button, or a link that looks like one with `as="a"`.
 
-`<twig:Button>`
+`<twig:Button>`: a `button` of type `button`, dressed by its element in phil-ux, or an `a` of class `isButton` with
+`as="a"`. Its colour comes from the shared vocabulary: `primary`, the look of the element, writes no class;
+`secondary`, `success`, `warning`, `danger` and `neutral` write `isSecondary`, `isSuccess`, `isWarning`, `isDanger`
+and `isNeutral`. `outline`, `ghost` and `link` are looks, kept in `variant` until they become props of their own.
+`destructive` is `danger` and `default` is `primary`, without an alias: an unknown value fails the rendering where Twig
+is strict. No `data-variant` nor `data-size`. `loading` writes `aria-busy="true"`, which phil-ux dresses with a
+spinner; the button stays enabled. Its manifest is `button/component.json`.
 
 | Prop | Default | |
 |---|---|---|
-| `variant` | `'default'` | The visual style variant. |
+| `variant` | `'primary'` | `primary`, `secondary`, `success`, `warning`, `danger`, `neutral`; until lot C, `outline`, `ghost`, `link` |
 | `size` | `'default'` | The button size. |
 | `as` | `'button'` | The HTML tag to render; use `a` when the button navigates. |
-| `loading` | `false` | Whether an action is running: the button is marked busy. |
+| `loading` | `false` | Whether an action is running: `aria-busy`, never `disabled`. |
 
 ## ButtonGroup
 
@@ -614,8 +625,8 @@ The controller `tabs`:
 
 ## Accordion
 
-Sections that open and close, on `details` and `summary`: they work without JavaScript, the browser keeping one open at
-a time; the controller adds the arrows, Home and End.
+Sections that open and close, on `details` and `summary`, with no script: the browser keeps one open at a time through
+the `name` its items share.
 
 Components: `<twig:Accordion>`, `<twig:Accordion:Content>`, `<twig:Accordion:Item>`, `<twig:Accordion:Trigger>`.
 
@@ -623,10 +634,9 @@ Components: `<twig:Accordion>`, `<twig:Accordion:Content>`, `<twig:Accordion:Ite
 
 | Prop | Default | |
 |---|---|---|
-| `id` | `required` | Unique identifier for the Accordion. |
+| `id` | `required` | Unique identifier for the Accordion, and the `name` its items share when one opens at a time. |
 | `multiple` | `false` | Whether multiple items can be opened at once. |
 | `defaultValue` | `null` | Value(s) of the item(s) to open by default. |
-| `orientation` | `'vertical'` | The visual orientation, controls whether keyboard navigation uses up/down or left/right arrow keys. |
 
 `<twig:Accordion:Item>`
 
@@ -636,14 +646,8 @@ Components: `<twig:Accordion>`, `<twig:Accordion:Content>`, `<twig:Accordion:Ite
 | `open` | `false` | Whether the item is open by default. |
 | `disabled` | `false` | Whether the item is disabled. |
 
-The controller `accordion`:
-
-| Kind | Name | |
-|---|---|---|
-| Value | `multiple`, `orientation` | As the props |
-| Target | `item`, `trigger`, `content` | The `details`, the `summary` and the content |
-| Action | `toggle` | Opens an item from another control than its summary |
-| Action | `handleKeydown` | The arrows, Home and End |
+No controller: Tab moves between the summaries, Enter and Space open them (DA-09). The accordion and its parts are
+dressed by their `data-slot`, with no class.
 
 ## Dialog
 
@@ -665,7 +669,7 @@ Components: `<twig:Dialog>`, `<twig:Dialog:Close>`, `<twig:Dialog:Content>`, `<t
 | Prop | Default | |
 |---|---|---|
 | `showCloseButton` | `true` | Whether to display the close button. |
-| `closeLabel` | `'Close'` | What screen readers read for the close button. |
+| `closeLabel` | `null` | What screen readers read for the close button; `dialog.close` when null. |
 
 The trigger and close elements take `dialog_close_attrs`, `dialog_trigger_attrs`: `<twig:Button {{ ...dialog_close_attrs
 }}>`.
@@ -699,7 +703,7 @@ Components: `<twig:Sheet>`, `<twig:Sheet:Close>`, `<twig:Sheet:Content>`, `<twig
 | Prop | Default | |
 |---|---|---|
 | `showCloseButton` | `true` | Whether to display the close button. |
-| `closeLabel` | `'Close'` | What screen readers read for the close button. |
+| `closeLabel` | `null` | What screen readers read for the close button; `sheet.close` when null. |
 
 The trigger and close elements take `sheet_close_attrs`, `sheet_trigger_attrs`: `<twig:Button {{ ...sheet_close_attrs
 }}>`.
@@ -753,17 +757,22 @@ The links between the pages of a list.
 Components: `<twig:Pagination>`, `<twig:Pagination:Content>`, `<twig:Pagination:Ellipsis>`, `<twig:Pagination:Item>`,
 `<twig:Pagination:Link>`, `<twig:Pagination:Next>`, `<twig:Pagination:Previous>`.
 
+Its words come from the messages `pagination.*` of the `phil_ux_kit` domain, in the language of the page; a prop left to
+`null` takes its message. `Pagination:Previous` and `Pagination:Next` without an `href`, or with a null or empty one,
+keep their place with `role="link"` and `aria-disabled="true"`, out of the focus. Its manifest is
+`pagination/component.json`.
+
 `<twig:Pagination>`
 
 | Prop | Default | |
 |---|---|---|
-| `label` | `'Pagination'` | The name of the navigation for screen readers. |
+| `label` | `null` | The name of the navigation for screen readers; `pagination.label` when null. |
 
 `<twig:Pagination:Ellipsis>`
 
 | Prop | Default | |
 |---|---|---|
-| `text` | `'More pages'` | What screen readers read instead of the ellipsis. |
+| `text` | `null` | What screen readers read instead of the ellipsis; `pagination.more` when null. |
 
 `<twig:Pagination:Link>`
 
@@ -776,15 +785,15 @@ Components: `<twig:Pagination>`, `<twig:Pagination:Content>`, `<twig:Pagination:
 
 | Prop | Default | |
 |---|---|---|
-| `text` | `'Next'` | The label text. |
-| `label` | `'Go to next page'` | What screen readers read for the link. |
+| `text` | `null` | The label text; `pagination.next` when null. |
+| `label` | `null` | What screen readers read for the link, which holds the label text; `pagination.next_label` when null. |
 
 `<twig:Pagination:Previous>`
 
 | Prop | Default | |
 |---|---|---|
-| `text` | `'Previous'` | The label text. |
-| `label` | `'Go to previous page'` | What screen readers read for the link. |
+| `text` | `null` | The label text; `pagination.previous` when null. |
+| `label` | `null` | What screen readers read for the link, which holds the label text; `pagination.previous_label` when null. |
 
 ## Carousel
 
@@ -857,7 +866,7 @@ What shows while something loads; phil-ux stills it under `prefers-reduced-motio
 
 | Prop | Default | |
 |---|---|---|
-| `label` | `'Loading'` | The accessible label announced to assistive technologies. |
+| `label` | `null` | The accessible label announced to assistive technologies; `spinner.label` when null. |
 
 ## Skeleton
 
@@ -872,7 +881,7 @@ A link past the blocks repeated on every page, first in the body, hidden until t
 | Prop | Default | |
 |---|---|---|
 | `target` | `'main'` | The identifier of the element the link leads to, usually the `main` element. |
-| `text` | `'Skip to main content'` | The text of the link, which the content of the component replaces. |
+| `text` | `null` | The text of the link, which the content of the component replaces; `skip_link.text` when null. |
 
 ## Alert
 
@@ -880,11 +889,16 @@ A message that stands out: an error, a confirmation.
 
 Components: `<twig:Alert>`, `<twig:Alert:Action>`, `<twig:Alert:Description>`, `<twig:Alert:Title>`.
 
-`<twig:Alert>`
+`<twig:Alert>`: a `div` of `data-slot="alert"`, its parts of `data-slot` `alert-title`, `alert-description` and
+`alert-action`, dressed by phil-ux through their slots, with no class. Its colour comes from the shared vocabulary:
+`neutral` and `secondary` write no class, `primary`, `success`, `warning` and `danger` a tone of phil-ux. `destructive`
+is `danger` and `default` is `neutral`, without an alias: an unknown value fails the rendering where Twig is strict. It
+takes **no role of its own**: a notice rendered with the page is read in its flow; give `role="status"` to one written
+later, and `role="alert"` only to an urgent one, which interrupts. Its manifest is `alert/component.json`.
 
 | Prop | Default | |
 |---|---|---|
-| `variant` | `'default'` | The visual style variant. |
+| `variant` | `'neutral'` | `neutral`, `primary`, `secondary`, `success`, `warning` or `danger` |
 
 ## Avatar
 
@@ -906,6 +920,21 @@ A text field; any attribute reaches the element.
 ## Label
 
 The name of a form control.
+
+## Select
+
+The `select` element of the browser, to choose one option from a list, submitted with the form under its `name`. Where
+the browser supports `appearance: base-select`, phil-ux dresses its button and its list to the theme, and an option may
+hold markup such as an icon; elsewhere it is the select of the system. No JavaScript: the list, the keys, the typeahead
+and the announcements are the browser's. A `multiple` select, or one with a `size`, stays a native list box. Inside a
+`Field` with `for`, it takes that identifier and the field's links, unless it is given its own.
+
+Components: `<twig:Select>`, `<twig:Select:OptGroup>`, `<twig:Select:Option>`.
+
+| Prop | Default | |
+|---|---|---|
+| `size` | `'default'` | `default` or `sm`, on `<twig:Select>`, written as `data-size` |
+| `label` | required | The name of the group, on `<twig:Select:OptGroup>` |
 
 ## Select
 
@@ -998,13 +1027,13 @@ Components: `<twig:Breadcrumb>`, `<twig:Breadcrumb:Ellipsis>`, `<twig:Breadcrumb
 
 | Prop | Default | |
 |---|---|---|
-| `label` | `'Breadcrumb'` | The name of the navigation for screen readers. |
+| `label` | `null` | The name of the navigation for screen readers; `breadcrumb.label` when null. |
 
 `<twig:Breadcrumb:Ellipsis>`
 
 | Prop | Default | |
 |---|---|---|
-| `text` | `'More'` | What screen readers read instead of the ellipsis. |
+| `text` | `null` | What screen readers read instead of the ellipsis; `breadcrumb.more` when null. |
 
 ## DropdownMenu
 
@@ -1118,7 +1147,7 @@ Components: `<twig:AlertDialog>`, `<twig:AlertDialog:Action>`, `<twig:AlertDialo
 | `id` | `required` | Unique identifier used to generate internal AlertDialog IDs. |
 | `open` | `false` | Whether the alert dialog is open on initial render. |
 
-`<twig:AlertDialog:Action>` and `<twig:AlertDialog:Cancel>`: buttons that close the alert dialog, of variant `default`
+`<twig:AlertDialog:Action>` and `<twig:AlertDialog:Cancel>`: buttons that close the alert dialog, of variant `primary`
 and `outline`; any other attribute reaches the button, such as `type="submit"` and `form`.
 
 The trigger element takes `alert_dialog_trigger_attrs`: `<twig:Button {{ ...alert_dialog_trigger_attrs }}>`.
@@ -1169,7 +1198,7 @@ Components: `<twig:Field>`, `<twig:Field:Content>`, `<twig:Field:Description>`, 
 | `described` | `false` | Whether a `Field:Description` follows, which the control then names |
 
 With `for`, a `Field:Label` points at the control, a `Field:Description` and a `Field:Error` take the identifiers
-`<for>-description` and `<for>-error`, and an `Input`, a `Textarea`, a `NativeSelect`, a `Checkbox` or a `Switch` inside
+`<for>-description` and `<for>-error`, and an `Input`, a `Textarea`, a `Select`, a `Checkbox` or a `Switch` inside
 takes the identifier, `aria-describedby` naming the description when `described` is set and the error while `invalid`,
 and `aria-invalid="true"` while `invalid` (WCAG 1.3.1, 3.3.1). So does the field of a `NumberInput`, a `ColorPicker`,
 a `FileInput` or a `DatePicker`, both fields of a range alike, and the trigger of a `Select`, unless their `id` is
@@ -1235,17 +1264,6 @@ Components: `<twig:Item>`, `<twig:Item:Actions>`, `<twig:Item:Content>`, `<twig:
 A key of the keyboard, on the native `kbd` element, and the keys of a shortcut.
 
 Components: `<twig:Kbd>`, `<twig:Kbd:Group>`.
-
-## NativeSelect
-
-The `select` element of the browser, dressed by phil-ux.
-
-Components: `<twig:NativeSelect>`, `<twig:NativeSelect:OptGroup>`, `<twig:NativeSelect:Option>`.
-
-| Prop | Default | |
-|---|---|---|
-| `size` | `'default'` | `default` or `sm`, on `<twig:NativeSelect>` |
-| `label` | required | The name of the group, on `<twig:NativeSelect:OptGroup>` |
 
 ## Progress
 
@@ -1324,8 +1342,7 @@ Components: `<twig:ToggleGroup>`, `<twig:ToggleGroup:Item>`.
 
 `Logo`, `AnimatedHeadline`, `Illustration`, `Gallery`, `Lightbox`, `Hotspots`, `Hero`, `Video`, `Figure`,
 `AutosaveStatus`, `ReactionButton`, `ReactionPicker`, `QrCode`, the blocks `ComingSoon`, `LoginForm` and `SignupForm`,
-the two charts and the recipes below have no equivalent in the Shadcn kit. On Tailwind, the kit `phil/ux-kit-shadcn`
-holds each of them under the same names, props, blocks and controllers.
+the two charts and the recipes below have no equivalent in the Shadcn kit.
 
 ## With the Common kit
 
@@ -1348,8 +1365,8 @@ php bin/console ux:install clipboard --kit=common
 | `name` | `null` | The name of the field |
 | `value` | `#000000` | The colour, as `#rrggbb`; anything else is black |
 | `swatches` | `[]` | The colours to choose from: `#rrggbb`, or maps of `value` and `label` |
-| `valueLabel` | `Hexadecimal value` | The name of the text field |
-| `swatchesLabel` | `Suggested colours` | The name of the group of swatches |
+| `valueLabel` | `null` | The name of the text field; `color_picker.value` when null |
+| `swatchesLabel` | `null` | The name of the group of swatches; `color_picker.swatches` when null |
 | `disabled` | `false` | Whether the field cannot be changed for now |
 
 ## DatePicker
@@ -1377,18 +1394,18 @@ the server.
 | `label` | `null` | What screen readers call the field, without a `label` beside it |
 | `locale` | `null` | The language of the month; that of the page when null |
 | `firstDay` | `null` | The first day of the week, 0 for Sunday; that of the language when null |
-| `openLabel` | `Choose a date` | The name of the button that opens the month |
-| `previousLabel` | `Previous month` | The name of the button that goes back a month |
-| `nextLabel` | `Next month` | The name of the button that goes forward a month |
+| `openLabel` | `null` | The name of the button that opens the month; `date_picker.open` when null |
+| `previousLabel` | `null` | The name of the button that goes back a month; `date_picker.previous` when null |
+| `nextLabel` | `null` | The name of the button that goes forward a month; `date_picker.next` when null |
 | `required` | `false` | Whether a date has to be given |
 | `disabled` | `false` | Whether the field cannot be changed for now |
 | `range` | `false` | Whether two fields give the start and the end of a range, chosen on two months side by side |
 | `endName` | `null` | The name of the field of the end of the range |
 | `endValue` | `null` | The end of the range, as `YYYY-MM-DD` |
-| `startLabel` | `Start` | The label of the field of the start of the range |
-| `endLabel` | `End` | The label of the field of the end of the range |
-| `rangeStartLabel` | `start of the range` | What the name of the first day of the range ends with |
-| `rangeEndLabel` | `end of the range` | What the name of the last day of the range ends with |
+| `startLabel` | `null` | The label of the field of the start of the range; `date_picker.start` when null |
+| `endLabel` | `null` | The label of the field of the end of the range; `date_picker.end` when null |
+| `rangeStartLabel` | `null` | What the name of the first day of the range ends with; `date_picker.range_start` when null |
+| `rangeEndLabel` | `null` | What the name of the last day of the range ends with; `date_picker.range_end` when null |
 
 With `range`, `id`, `name` and `value` are those of the start, `label` names the group of both fields, and
 `min`, `max`, `required` and `disabled` apply to both.
@@ -1402,9 +1419,9 @@ action `copy`, the event `copy-button:copied`.
 |---|---|---|
 | `text` | `null` | The text to copy |
 | `source` | `null` | The CSS selector of the element whose value or text is copied, when `text` is null |
-| `label` | `Copy` | The name of the button |
-| `copiedLabel` | `Copied` | What the button says once the text is copied |
-| `failedLabel` | `Copy failed` | What the button says when the browser refuses |
+| `label` | `null` | The name of the button; `copy_button.label` when null |
+| `copiedLabel` | `null` | What the button says once the text is copied; `copy_button.copied` when null |
+| `failedLabel` | `null` | What the button says when the browser refuses; `copy_button.failed` when null |
 | `duration` | `2000` | How long the outcome shows, in milliseconds |
 
 ## Celebration
@@ -1593,7 +1610,7 @@ the actions `navigate` and `activate`, the targets `item`, `toggle` and `link`, 
 | `name` | `null` | The name of the field; read-only when null |
 | `value` | `0` | The value |
 | `max` | `5` | How many stars, up to ten |
-| `starLabel` | `{value} of {max}` | What screen readers read for a note, `{value}` and `{max}` replaced |
+| `starLabel` | `null` | What screen readers read for a note, `{value}` and `{max}` replaced; `rating.star` when null |
 | `clearLabel` | `null` | The choice of no star, which makes the note optional; none when null |
 | `required` | `false` | Whether a note has to be given |
 | `disabled` | `false` | Whether the note cannot be changed for now |
@@ -1612,8 +1629,8 @@ and `refresh`.
 | `max` | `null` | The highest value |
 | `step` | `1` | The step, or `any` |
 | `label` | `null` | What screen readers call the field, without a `label` beside it |
-| `decrementLabel` | `Decrease` | The name of the button that lowers the value |
-| `incrementLabel` | `Increase` | The name of the button that raises the value |
+| `decrementLabel` | `null` | The name of the button that lowers the value; `number_input.decrement` when null |
+| `incrementLabel` | `null` | The name of the button that raises the value; `number_input.increment` when null |
 | `required` | `false` | Whether a value has to be given |
 | `disabled` | `false` | Whether the field cannot be changed for now |
 
@@ -1631,8 +1648,8 @@ and `clear`, the classes `item` and `dragging`. Its limits serve the reader; the
 | `accept` | `null` | The types taken, as the attribute `accept` writes them |
 | `multiple` | `false` | Whether several files can be given |
 | `maxSize` | `0` | The largest file taken, in bytes; 0 for no limit |
-| `rejectedLabel` | `Files left out: {count}` | What is said of the files left out, `{count}` replaced |
-| `clearLabel` | `Remove` | The button that empties the field |
+| `rejectedLabel` | `null` | What is said of the files left out, `{count}` replaced; `file_input.rejected` when null |
+| `clearLabel` | `null` | The button that empties the field; `file_input.clear` when null |
 | `required` | `false` | Whether a file has to be given |
 | `disabled` | `false` | Whether the field cannot be changed for now |
 
@@ -1647,7 +1664,7 @@ and `clear`, the classes `item` and `dragging`. Its limits serve the reader; the
 | `removable` | `false` | Whether it can be taken away |
 | `name` | `null` | The name of a hidden field carrying the tag in a form |
 | `value` | `null` | What the field and the event carry; the label when null |
-| `removeLabel` | `Remove {label}` | The name of the button, `{label}` replaced |
+| `removeLabel` | `null` | The name of the button, `{label}` replaced; `tag.remove` when null |
 
 ## RelativeTime
 
@@ -1661,6 +1678,25 @@ the page comes back.
 | `locale` | `null` | The language of the text; that of the page when null |
 | `length` | `long` | The length of the words |
 | `limit` | `0` | How old a moment stays relative, in seconds; 0 for always |
+
+## Time
+
+`<twig:Time>`: a `time` without a class, dressed by the base of `phil/ux-css`, its text written by `format_datetime` of `twig/intl-extra`, its `datetime`
+the instant with its offset, or the day for a date alone; nothing for a missing moment. With `isLocal`, controller
+`time`, which writes the moment again once in the zone of the browser, through its core `time_core.js`. The zone and
+the reader's time are said by the messages `time.zone` and `time.local` of the `phil_ux_kit` domain. Its manifest is
+`time/component.json`.
+
+| Prop | Default | |
+|---|---|---|
+| `datetime` | `null` | The moment; nothing is written when null or empty |
+| `dateStyle` | `medium` | `none`, `short`, `medium`, `long` or `full` |
+| `timeStyle` | `none` | `none`, `short` or `medium` |
+| `timezone` | `null` | The zone the server writes the moment in; that of Twig when null |
+| `hasZone` | `false` | Whether the zone is named after the time |
+| `zoneStyle` | `short` | `short` or `long` |
+| `locale` | `null` | The language of the text, written in `lang`; that of the page when null |
+| `isLocal` | `false` | Whether the controller writes the moment again in the zone of the browser |
 
 ## ProgressRing
 
@@ -1737,10 +1773,10 @@ holds for the page alone.
 
 | Prop | Default | |
 |---|---|---|
-| `label` | `Theme` | What screen readers call the group |
-| `lightLabel` | `Light` | The name of the light scheme |
-| `darkLabel` | `Dark` | The name of the dark scheme |
-| `systemLabel` | `System` | The name of the scheme of the system |
+| `label` | `null` | What screen readers call the group; `theme_switcher.label` when null |
+| `lightLabel` | `null` | The name of the light scheme; `theme_switcher.light` when null |
+| `darkLabel` | `null` | The name of the dark scheme; `theme_switcher.dark` when null |
+| `systemLabel` | `null` | The name of the scheme of the system; `theme_switcher.system` when null |
 | `name` | `theme` | The name of the radio buttons, unique in the page |
 | `storageKey` | `theme` | The key of the choice in the storage of the browser, the same as that of the script |
 

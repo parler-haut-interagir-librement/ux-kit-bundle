@@ -1,6 +1,6 @@
 {
     "name": "phil/ux-kit-bundle",
-    "description": "PHIL UX kit for the Symfony UX Toolkit: the same recipes as the Shadcn kit, styled with phil-ux, plus responsive image recipes, installed with ux:install --kit.",
+    "description": "Accessible components for the Symfony UX Toolkit: Twig recipes styled with phil-ux, responsive images included, installed with ux:install --kit.",
     "license": "MIT",
     "type": "symfony-bundle",
     "keywords": [
@@ -31,14 +31,14 @@
         "symfony/dependency-injection": "^8.2",
         "symfony/http-foundation": "^8.2.2",
         "symfony/http-kernel": "^8.2.2",
-        "twig/twig": "^3.31.1"
+        "twig/twig": "^3.32.1"
     },
     "require-dev": {
         "ext-gd": "*",
         "liip/imagine-bundle": "^2.19",
         "phil/almanac": "^0.2@dev",
         "phil/qr-code-bundle": "^0.1@dev",
-        "phil/structured-data": "^0.1@dev",
+        "phil/structured-data": "^0.2@dev",
         "php-webdriver/webdriver": "^1.16",
         "phpunit/phpunit": "^13.4",
         "psr/container": "^2.0",
@@ -49,13 +49,15 @@
         "symfony/framework-bundle": "^8.2",
         "symfony/panther": "^2.4",
         "symfony/routing": "^8.2.2",
+        "symfony/translation": "^8.2",
         "symfony/twig-bundle": "^8.2",
         "symfony/ux-image": "^3.9",
         "symfony/ux-twig-component": "^3.9.1",
         "symfony/web-link": "^8.2",
         "symfony/yaml": "^8.2",
         "twig/extra-bundle": "^3.31",
-        "twig/html-extra": "^3.31.1"
+        "twig/html-extra": "^3.31.1",
+        "twig/intl-extra": "^3.31"
     },
     "suggest": {
         "ext-gd": "To compare the screenshots of the browser test case of src/Test/ with their references",
@@ -84,7 +86,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.9.x-dev"
+            "dev-main": "0.10.x-dev"
         }
     }
 }

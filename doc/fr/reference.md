@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=98b235a69630aedde21485a526d51f09da0211ba997104ce148e292c296375af -->
+<!-- phil-dev source-sha256=ee6cac0b5501e390bcdfd6bf18d899f57a3948e1fa6cd027ab807e9a1f99445a -->
 # Référence
 
 | Fichier | Ce que c'est |
@@ -61,6 +61,7 @@
 | `badge/manifest.json`, `badge/README.md` | La recette `Badge` |
 | `badge/templates/components/` | Le composant `Badge` et ses parties |
 | `button/manifest.json`, `button/README.md` | La recette `Button` |
+| `button/component.json` | Le manifeste du composant `Button`, vérifié contre la recette |
 | `button/templates/components/` | Le composant `Button` et ses parties |
 | `button-group/manifest.json`, `button-group/README.md` | La recette `ButtonGroup` |
 | `button-group/templates/components/` | Le composant `ButtonGroup` et ses parties |
@@ -77,8 +78,8 @@
 | `tabs/templates/components/` | Le composant `Tabs` et ses parties |
 | `tabs/assets/controllers/` | Le contrôleur Stimulus de la recette |
 | `accordion/manifest.json`, `accordion/README.md` | La recette `Accordion` |
+| `accordion/component.json` | Le manifeste du composant `Accordion`, vérifié contre la recette |
 | `accordion/templates/components/` | Le composant `Accordion` et ses parties |
-| `accordion/assets/controllers/` | Le contrôleur Stimulus de la recette |
 | `dialog/manifest.json`, `dialog/README.md` | La recette `Dialog` |
 | `dialog/templates/components/` | Le composant `Dialog` et ses parties |
 | `dialog/assets/controllers/` | Le contrôleur Stimulus de la recette |
@@ -90,6 +91,7 @@
 | `tooltip/templates/components/` | Le composant `Tooltip` et ses parties |
 | `tooltip/assets/controllers/` | Le contrôleur Stimulus de la recette |
 | `pagination/manifest.json`, `pagination/README.md` | La recette `Pagination` |
+| `pagination/component.json` | Le manifeste du composant `Pagination`, vérifié contre la recette |
 | `pagination/templates/components/` | Le composant `Pagination` et ses parties |
 | `carousel/manifest.json`, `carousel/README.md` | La recette `Carousel` |
 | `carousel/templates/components/` | Le composant `Carousel` et ses parties |
@@ -101,6 +103,7 @@
 | `skip-link/manifest.json`, `skip-link/README.md` | La recette `SkipLink` |
 | `skip-link/templates/components/` | Le composant `SkipLink` |
 | `alert/manifest.json`, `alert/README.md` | La recette `Alert` |
+| `alert/component.json` | Le manifeste du composant `Alert`, vérifié contre la recette |
 | `alert/templates/components/` | Le composant `Alert` et ses parties |
 | `avatar/manifest.json`, `avatar/README.md` | La recette `Avatar` |
 | `avatar/templates/components/` | Le composant `Avatar` et ses parties |
@@ -110,7 +113,6 @@
 | `label/templates/components/` | Le composant `Label` et ses parties |
 | `select/manifest.json`, `select/README.md` | La recette `Select` |
 | `select/templates/components/` | Le composant `Select` et ses parties |
-| `select/assets/controllers/` | Le contrôleur Stimulus de la recette |
 | `separator/manifest.json`, `separator/README.md` | La recette `Separator` |
 | `separator/templates/components/` | Le composant `Separator` et ses parties |
 | `textarea/manifest.json`, `textarea/README.md` | La recette `Textarea` |
@@ -173,6 +175,10 @@
 | `relative-time/manifest.json`, `relative-time/README.md` | La recette `RelativeTime` |
 | `relative-time/templates/components/` | Le composant `RelativeTime` |
 | `relative-time/assets/controllers/` | Le contrôleur Stimulus de la recette |
+| `time/manifest.json`, `time/README.md` | La recette `Time` |
+| `time/component.json` | Le manifeste du composant `Time` : ses props, ses variantes, son accessibilité, ses états, ses cas limites et ses tests, vérifiés contre la recette |
+| `time/templates/components/` | Le composant `Time` |
+| `time/assets/controllers/` | Le contrôleur Stimulus de la recette et son noyau, `time_core.js`, sans Stimulus ni DOM |
 | `progress-ring/manifest.json`, `progress-ring/README.md` | La recette `ProgressRing` |
 | `progress-ring/templates/components/` | Le composant `ProgressRing` |
 | `sparkline/manifest.json`, `sparkline/README.md` | La recette `Sparkline` |
@@ -195,8 +201,6 @@
 | `item/templates/components/` | Le composant `Item` et ses parties |
 | `kbd/manifest.json`, `kbd/README.md` | La recette `Kbd` |
 | `kbd/templates/components/` | Le composant `Kbd` et ses parties |
-| `native-select/manifest.json`, `native-select/README.md` | La recette `NativeSelect` |
-| `native-select/templates/components/` | Le composant `NativeSelect` et ses parties |
 | `progress/manifest.json`, `progress/README.md` | La recette `Progress` |
 | `progress/templates/components/` | Le composant `Progress` |
 | `radio-group/manifest.json`, `radio-group/README.md` | La recette `RadioGroup` |

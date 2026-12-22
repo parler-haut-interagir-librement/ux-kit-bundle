@@ -68,11 +68,9 @@
         <label><twig:Switch id="switch" /> Notify</label>
     </section>
     <section id="select">
-        <twig:Select id="fruit" name="fruit" value="b">
-            <twig:Select:Trigger><twig:Select:Value placeholder="Pick" /></twig:Select:Trigger>
-            <twig:Select:Content position="popper">
-                <twig:Select:Group id="g"><twig:Select:Label>Fruit</twig:Select:Label><twig:Select:Item value="a">Apple</twig:Select:Item><twig:Select:Item value="b">Banana</twig:Select:Item><twig:Select:Item value="c">Cherry</twig:Select:Item></twig:Select:Group>
-            </twig:Select:Content>
+        <twig:Label for="fruit">Fruit</twig:Label>
+        <twig:Select id="fruit" name="fruit">
+            <twig:Select:OptGroup label="Fruit"><twig:Select:Option value="a">Apple</twig:Select:Option><twig:Select:Option value="b" :selected="true">Banana</twig:Select:Option><twig:Select:Option value="c">Cherry</twig:Select:Option></twig:Select:OptGroup>
         </twig:Select>
     </section>
     <section id="tabs">
@@ -164,10 +162,10 @@
     </section>
     <section id="native" class="isStack">
         <twig:AlertDialog id="erase">
-            <twig:AlertDialog:Trigger><twig:Button id="open-alert" variant="destructive" {{ ...alert_dialog_trigger_attrs }}>Erase</twig:Button></twig:AlertDialog:Trigger>
+            <twig:AlertDialog:Trigger><twig:Button id="open-alert" variant="danger" {{ ...alert_dialog_trigger_attrs }}>Erase</twig:Button></twig:AlertDialog:Trigger>
             <twig:AlertDialog:Content>
                 <twig:AlertDialog:Header><twig:AlertDialog:Title>Erase?</twig:AlertDialog:Title><twig:AlertDialog:Description>It cannot be undone.</twig:AlertDialog:Description></twig:AlertDialog:Header>
-                <twig:AlertDialog:Footer><twig:AlertDialog:Cancel id="alert-cancel">Keep</twig:AlertDialog:Cancel><twig:AlertDialog:Action id="alert-action" variant="destructive">Erase</twig:AlertDialog:Action></twig:AlertDialog:Footer>
+                <twig:AlertDialog:Footer><twig:AlertDialog:Cancel id="alert-cancel">Keep</twig:AlertDialog:Cancel><twig:AlertDialog:Action id="alert-action" variant="danger">Erase</twig:AlertDialog:Action></twig:AlertDialog:Footer>
             </twig:AlertDialog:Content>
         </twig:AlertDialog>
         <twig:ToggleGroup id="align" name="align" label="Alignment" value="left" variant="outline">
@@ -180,7 +178,7 @@
         <twig:Field:Set><twig:Field:Legend>Set</twig:Field:Legend><twig:Field:Group><twig:Field orientation="horizontal"><twig:Field:Content><twig:Field:Title>Title</twig:Field:Title></twig:Field:Content><twig:Switch aria-label="On" /></twig:Field></twig:Field:Group><twig:Field:Separator>or</twig:Field:Separator></twig:Field:Set>
         <twig:Item:Group><twig:Item as="li" variant="outline"><twig:Item:Media variant="icon">*</twig:Item:Media><twig:Item:Content><twig:Item:Title>Item</twig:Item:Title><twig:Item:Description>Described</twig:Item:Description></twig:Item:Content><twig:Item:Actions><twig:Button size="sm">Act</twig:Button></twig:Item:Actions></twig:Item><twig:Item:Separator /><twig:Item as="li" variant="muted"><twig:Item:Header>Head</twig:Item:Header><twig:Item:Footer>Foot</twig:Item:Footer></twig:Item></twig:Item:Group>
         <twig:Kbd:Group><twig:Kbd>Ctrl</twig:Kbd> + <twig:Kbd>K</twig:Kbd></twig:Kbd:Group>
-        <twig:NativeSelect aria-label="Country"><twig:NativeSelect:OptGroup label="Group"><twig:NativeSelect:Option value="ca">Canada</twig:NativeSelect:Option></twig:NativeSelect:OptGroup></twig:NativeSelect>
+        <twig:Select aria-label="Country" size="sm"><twig:Select:OptGroup label="Group"><twig:Select:Option value="ca">Canada</twig:Select:Option></twig:Select:OptGroup></twig:Select>
         <twig:Progress :value="40" aria-label="Progress" />
         <twig:RadioGroup id="plan" name="plan" value="free" aria-label="Plan"><twig:RadioGroup:Item value="free" id="plan-free" /><twig:Label for="plan-free">Free</twig:Label><twig:RadioGroup:Item value="pro" id="plan-pro" /><twig:Label for="plan-pro">Pro</twig:Label></twig:RadioGroup>
         <twig:ScrollArea id="scroller" label="Notes" class="demoScroller"><p>One</p><p>Two</p><p>Three</p><p>Four</p></twig:ScrollArea>
@@ -195,7 +193,7 @@
         <twig:Field for="errors-guests" :invalid="true"><twig:Field:Label>Guests</twig:Field:Label><twig:NumberInput name="guests-wanted" :value="4" :min="1" :max="3" /><twig:Field:Error :errors="['Choose three guests at most']" /></twig:Field>
         <twig:Field for="errors-colour" :invalid="true"><twig:ColorPicker label="Colour" name="colour" /><twig:Field:Error :errors="['Choose a colour']" /></twig:Field>
         <twig:Field for="errors-start" :invalid="true"><twig:Field:Label>Start</twig:Field:Label><twig:DatePicker name="starts" locale="en" /><twig:Field:Error :errors="['Choose a date']" /></twig:Field>
-        <twig:Field for="errors-fruit" :invalid="true"><twig:Field:Label>Fruit</twig:Field:Label><twig:Select name="favourite"><twig:Select:Trigger><twig:Select:Value placeholder="Pick" /></twig:Select:Trigger><twig:Select:Content position="popper"><twig:Select:Item value="a">Apple</twig:Select:Item><twig:Select:Item value="b">Banana</twig:Select:Item></twig:Select:Content></twig:Select><twig:Field:Error :errors="['Choose a fruit']" /></twig:Field>
+        <twig:Field for="errors-fruit" :invalid="true"><twig:Field:Label>Fruit</twig:Field:Label><twig:Select name="favourite"><twig:Select:Option value="">Pick</twig:Select:Option><twig:Select:Option value="a">Apple</twig:Select:Option><twig:Select:Option value="b">Banana</twig:Select:Option></twig:Select><twig:Field:Error :errors="['Choose a fruit']" /></twig:Field>
         <twig:Field for="errors-photo" :invalid="true"><twig:FileInput name="photo" label="Add a photo" hint="PNG" accept=".png" /><twig:Field:Error :errors="['Add a photo']" /></twig:Field>
     </section>
     <section id="blocks" class="isStack">
@@ -206,7 +204,7 @@
     </section>
     <section id="rest" class="isStack">
         <twig:Card size="sm"><twig:Card:Header><twig:Card:Title>Card</twig:Card:Title><twig:Card:Description>Described</twig:Card:Description><twig:Card:Action><twig:Button size="sm" variant="link">Act</twig:Button></twig:Card:Action></twig:Card:Header><twig:Card:Content>Body</twig:Card:Content><twig:Card:Footer>Foot</twig:Card:Footer></twig:Card>
-        <twig:Alert variant="destructive"><twig:Alert:Title>Alert</twig:Alert:Title><twig:Alert:Description>Said</twig:Alert:Description><twig:Alert:Action><twig:Button variant="outline" size="sm">Undo</twig:Button></twig:Alert:Action></twig:Alert>
+        <twig:Alert variant="danger"><twig:Alert:Title>Alert</twig:Alert:Title><twig:Alert:Description>Said</twig:Alert:Description><twig:Alert:Action><twig:Button variant="outline" size="sm">Undo</twig:Button></twig:Alert:Action></twig:Alert>
         <twig:Avatar:Group><twig:Avatar><twig:Avatar:Fallback>AB</twig:Avatar:Fallback><twig:Avatar:Badge>1</twig:Avatar:Badge></twig:Avatar><twig:Avatar><twig:Avatar:Fallback>CD</twig:Avatar:Fallback></twig:Avatar><twig:Avatar:GroupCount>+3</twig:Avatar:GroupCount></twig:Avatar:Group>
         <div class="isCluster"><twig:Badge>Badge</twig:Badge><twig:Badge variant="secondary">Two</twig:Badge><twig:Badge variant="outline">Three</twig:Badge><twig:Badge variant="link" as="a" href="#">Four</twig:Badge><twig:Badge id="purple-badge" color="#663399">Five</twig:Badge></div>
         <twig:ButtonGroup orientation="vertical"><twig:Button>A</twig:Button><twig:Button>B</twig:Button><twig:Button>C</twig:Button></twig:ButtonGroup>
@@ -217,6 +215,39 @@
         <twig:Empty><twig:Empty:Media>?</twig:Empty:Media><twig:Empty:Header><twig:Empty:Title>Nothing</twig:Empty:Title><twig:Empty:Description>Yet</twig:Empty:Description></twig:Empty:Header><twig:Empty:Content><twig:Button>Add</twig:Button></twig:Empty:Content></twig:Empty>
         <twig:Separator /><twig:Spinner /><twig:Skeleton />
         <twig:Label for="i">Label</twig:Label><twig:Input id="i" /><twig:Textarea>Text</twig:Textarea><label><twig:Checkbox /> Check</label>
+    </section>
+    {#- Button, Alert and Time, the recipes of lot A brought to the rules of the grid: each variant, audited by axe. -#}
+    <section id="buttons" class="isCluster">
+        <twig:Button id="button-primary">Primary</twig:Button>
+        <twig:Button id="button-secondary" variant="secondary">Secondary</twig:Button>
+        <twig:Button id="button-success" variant="success">Success</twig:Button>
+        <twig:Button id="button-warning" variant="warning">Warning</twig:Button>
+        <twig:Button id="button-danger" variant="danger">Delete the draft</twig:Button>
+        <twig:Button id="button-neutral" variant="neutral">Neutral</twig:Button>
+        <twig:Button id="button-outline" variant="outline">Outline</twig:Button>
+        <twig:Button id="button-ghost" variant="ghost">Ghost</twig:Button>
+        <twig:Button id="button-link-look" variant="link">Link look</twig:Button>
+        <twig:Button id="button-danger-small" variant="danger" size="sm">Remove</twig:Button>
+        <twig:Button id="button-as-link" as="a" href="#main">Back to the top</twig:Button>
+        <twig:Button id="button-busy" :loading="true">Sending</twig:Button>
+        <twig:Button id="button-pressed" variant="ghost" aria-pressed="true">Month</twig:Button>
+        <twig:Button id="button-icon" size="icon" aria-label="Close"><span aria-hidden="true">&times;</span></twig:Button>
+    </section>
+    <section id="alerts" class="isStack">
+        <twig:Alert id="alert-neutral"><twig:Alert:Title>Note</twig:Alert:Title><twig:Alert:Description>Rendered with the page, read in its flow.</twig:Alert:Description></twig:Alert>
+        <twig:Alert id="alert-primary" variant="primary"><twig:Alert:Description>A word from the team.</twig:Alert:Description></twig:Alert>
+        <twig:Alert id="alert-success" variant="success" role="status"><twig:Alert:Title>Saved</twig:Alert:Title><twig:Alert:Description>The draft is saved.</twig:Alert:Description></twig:Alert>
+        <twig:Alert id="alert-warning" variant="warning"><twig:Alert:Title>Late</twig:Alert:Title><twig:Alert:Description>The payment is <a href="#main">late</a>.</twig:Alert:Description></twig:Alert>
+        <twig:Alert id="alert-danger" variant="danger" role="alert"><twig:Alert:Title>Not saved</twig:Alert:Title><twig:Alert:Description>The title is missing.</twig:Alert:Description><twig:Alert:Action><twig:Button variant="danger" size="sm">Try again</twig:Button></twig:Alert:Action></twig:Alert>
+        <twig:Alert id="alert-icon" variant="warning"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="7" fill="currentColor" /></svg><twig:Alert:Title>With an icon</twig:Alert:Title><twig:Alert:Description>Laid in a column.</twig:Alert:Description></twig:Alert>
+    </section>
+    <section id="pages" class="isStack">
+        <twig:Pagination id="pagination-first" label="Pages, on the first one"><twig:Pagination:Content><twig:Pagination:Item><twig:Pagination:Previous id="page-previous" /></twig:Pagination:Item><twig:Pagination:Item><twig:Pagination:Link href="#main" :active="true">1</twig:Pagination:Link></twig:Pagination:Item><twig:Pagination:Item><twig:Pagination:Link id="page-two" href="#main">2</twig:Pagination:Link></twig:Pagination:Item><twig:Pagination:Item><twig:Pagination:Ellipsis /></twig:Pagination:Item><twig:Pagination:Item><twig:Pagination:Next id="page-next" href="#main" /></twig:Pagination:Item></twig:Pagination:Content></twig:Pagination>
+    </section>
+    <section id="times" class="isStack">
+        <p>Published <twig:Time id="time-date" datetime="2026-12-20T19:30:00+00:00" dateStyle="long" locale="en" />.</p>
+        <p>Starts <twig:Time id="time-zone" datetime="2026-12-20T19:30:00+00:00" dateStyle="medium" timeStyle="short" timezone="America/Toronto" :hasZone="true" locale="en" />.</p>
+        <p lang="fr">Commence <twig:Time id="time-local" datetime="2026-12-20T19:30:00+00:00" dateStyle="full" timeStyle="short" timezone="America/Toronto" :isLocal="true" locale="fr" />.</p>
     </section>
     <section id="far" class="isStack">
         {#- A JSON-LD script as the prop structured of an image writes it in a request: data, which a strict policy lets be. -#}

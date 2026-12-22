@@ -7,22 +7,22 @@ namespace Phil\UxKitBundle\Tests\Functional;
 use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
- * The recipes of the Shadcn kit written on native elements: they work without a controller of their own.
+ * The recipes named after the Shadcn kit, written on native elements: they work without a controller of their own.
  */
 #[CoversNothing]
 final class NativeRecipesTest extends KitTestCase
 {
     public function testAnAlertDialogIsDismissedByEscapeButNotByTheBackdrop(): void
     {
-        $html = $this->render('<twig:AlertDialog id="del"><twig:AlertDialog:Trigger><twig:Button {{ ...alert_dialog_trigger_attrs }}>Delete</twig:Button></twig:AlertDialog:Trigger><twig:AlertDialog:Content><twig:AlertDialog:Header><twig:AlertDialog:Title>Sure?</twig:AlertDialog:Title><twig:AlertDialog:Description>Gone.</twig:AlertDialog:Description></twig:AlertDialog:Header><twig:AlertDialog:Footer><twig:AlertDialog:Cancel>No</twig:AlertDialog:Cancel><twig:AlertDialog:Action variant="destructive" type="submit" form="f">Yes</twig:AlertDialog:Action></twig:AlertDialog:Footer></twig:AlertDialog:Content></twig:AlertDialog>');
+        $html = $this->render('<twig:AlertDialog id="del"><twig:AlertDialog:Trigger><twig:Button {{ ...alert_dialog_trigger_attrs }}>Delete</twig:Button></twig:AlertDialog:Trigger><twig:AlertDialog:Content><twig:AlertDialog:Header><twig:AlertDialog:Title>Sure?</twig:AlertDialog:Title><twig:AlertDialog:Description>Gone.</twig:AlertDialog:Description></twig:AlertDialog:Header><twig:AlertDialog:Footer><twig:AlertDialog:Cancel>No</twig:AlertDialog:Cancel><twig:AlertDialog:Action variant="danger" type="submit" form="f">Yes</twig:AlertDialog:Action></twig:AlertDialog:Footer></twig:AlertDialog:Content></twig:AlertDialog>');
 
         self::assertStringContainsString('<div data-slot="alert-dialog" data-dialog-open-value="false" class="hasDialog" data-controller="dialog">', $html);
         self::assertStringContainsString('data-dialog-target="trigger" aria-haspopup="dialog" command="show-modal" commandfor="alert-dialog-del">Delete</button>', $html);
         self::assertStringContainsString('<dialog id="alert-dialog-del" role="alertdialog" closedby="closerequest" aria-labelledby="alert-dialog-del-title" aria-describedby="alert-dialog-del-description" data-slot="alert-dialog-content" data-dialog-target="dialog" class="isDialog" data-action="close-&gt;dialog#closed">', $html);
         self::assertStringNotContainsString('closeOnClickOutside', $html);
         self::assertStringContainsString('<header data-slot="alert-dialog-header" class="isDialogHeader"><h2 id="alert-dialog-del-title" data-slot="alert-dialog-title" class="isDialogTitle">Sure?</h2><p id="alert-dialog-del-description" data-slot="alert-dialog-description" class="isDialogDescription">Gone.</p></header>', $html);
-        self::assertStringContainsString('<button data-slot="alert-dialog-cancel" data-variant="outline" data-size="default" class="isOutline" type="button" autofocus="" data-action="click-&gt;dialog#close" command="close" commandfor="alert-dialog-del">No</button>', $html);
-        self::assertStringContainsString('<button data-slot="alert-dialog-action" data-variant="destructive" data-size="default" class="isDanger" type="submit" data-action="click-&gt;dialog#close" command="close" commandfor="alert-dialog-del" form="f">Yes</button>', $html);
+        self::assertStringContainsString('<button data-slot="alert-dialog-cancel" class="isOutline" type="button" autofocus="" data-action="click-&gt;dialog#close" command="close" commandfor="alert-dialog-del">No</button>', $html);
+        self::assertStringContainsString('<button data-slot="alert-dialog-action" class="isDanger" type="submit" data-action="click-&gt;dialog#close" command="close" commandfor="alert-dialog-del" form="f">Yes</button>', $html);
         self::assertStringContainsString('data-dialog-open-value="true"', $this->render('<twig:AlertDialog id="x" :open="true" />'));
     }
 
@@ -113,8 +113,8 @@ final class NativeRecipesTest extends KitTestCase
     {
         self::assertSame('<div role="group" data-slot="field" data-orientation="vertical" data-invalid="true" class="isField isDanger"><input type="checkbox" data-slot="checkbox" id="c" aria-describedby="c-error" aria-invalid="true"></div>', $this->render('<twig:Field for="c" :invalid="true"><twig:Checkbox /></twig:Field>'));
         self::assertSame('<div role="group" data-slot="field" data-orientation="vertical" data-invalid="true" class="isField isDanger"><input type="checkbox" role="switch" data-slot="switch" data-size="sm" id="s" aria-describedby="s-error" aria-invalid="true" class="isSwitch isSmall"></div>', $this->render('<twig:Field for="s" :invalid="true"><twig:Switch size="sm" /></twig:Field>'));
-        self::assertSame('<div role="group" data-slot="field" data-orientation="vertical" data-invalid="true" class="isField isDanger"><select data-slot="native-select" data-size="sm" id="n" aria-describedby="n-error" aria-invalid="true" class="isSmall"></select></div>', $this->render('<twig:Field for="n" :invalid="true"><twig:NativeSelect size="sm" /></twig:Field>'));
-        self::assertSame('<div role="group" data-slot="field" data-orientation="vertical" class="isField"><select data-slot="native-select" data-size="default" id="n"></select></div>', $this->render('<twig:Field for="n"><twig:NativeSelect /></twig:Field>'));
+        self::assertSame('<div role="group" data-slot="field" data-orientation="vertical" data-invalid="true" class="isField isDanger"><select data-slot="select" data-size="sm" id="n" aria-describedby="n-error" aria-invalid="true"></select></div>', $this->render('<twig:Field for="n" :invalid="true"><twig:Select size="sm" /></twig:Field>'));
+        self::assertSame('<div role="group" data-slot="field" data-orientation="vertical" class="isField"><select data-slot="select" data-size="default" id="n"></select></div>', $this->render('<twig:Field for="n"><twig:Select /></twig:Field>'));
     }
 
     public function testEachRecipeControlTakesItsFieldsLinksItsOwnIdentifierWinning(): void
@@ -141,16 +141,12 @@ final class NativeRecipesTest extends KitTestCase
         self::assertStringContainsString(' id="r-end" aria-describedby="r-description" data-date-picker-target="end"', $range);
     }
 
-    public function testASelectTriggerTakesItsFieldsIdentifierAndLinks(): void
+    public function testASelectKeepsItsOwnIdentifierAndInvalidityInItsField(): void
     {
-        $html = $this->render('<twig:Field for="s" :invalid="true"><twig:Select><twig:Select:Trigger><twig:Select:Value /></twig:Select:Trigger><twig:Select:Content /></twig:Select></twig:Field>');
-
-        self::assertStringContainsString('<button type="button" role="combobox" id="s" popovertarget="select-s-content"', $html);
-        self::assertStringContainsString(' aria-expanded="false" aria-describedby="s-error" aria-invalid="true" class="isSelectTrigger"', $html);
-        self::assertStringContainsString(' aria-labelledby="s" ', $html);
-        self::assertStringContainsString(' role="combobox" id="own" ', $this->render('<twig:Field for="s"><twig:Select id="own"><twig:Select:Trigger /></twig:Select></twig:Field>'));
-        self::assertStringContainsString(' aria-invalid="false" class="isSelectTrigger"', $this->render('<twig:Field for="s" :invalid="true"><twig:Select><twig:Select:Trigger aria-invalid="false" /></twig:Select></twig:Field>'));
-        self::assertStringContainsString(' role="combobox" id="select" ', $this->render('<twig:Select><twig:Select:Trigger /></twig:Select>'));
+        self::assertStringContainsString(
+            '<select data-slot="select" data-size="default" id="own" aria-describedby="s-error" aria-invalid="false"></select>',
+            $this->render('<twig:Field for="s" :invalid="true"><twig:Select id="own" aria-invalid="false" /></twig:Field>'),
+        );
     }
 
     public function testARadioGroupTakesItsFieldsLinksAndItsRadiosTheirIdentifiers(): void
@@ -203,15 +199,6 @@ final class NativeRecipesTest extends KitTestCase
             '<div data-slot="item" data-variant="other" data-size="default" class="isItem"><div data-slot="item-media" data-variant="image" aria-hidden="true" class="isItemMedia hasImage"></div><div data-slot="item-media" data-variant="default" aria-hidden="true" class="isItemMedia"></div></div>',
             $this->render('<twig:Item as="table" variant="other"><twig:Item:Media variant="image" /><twig:Item:Media /></twig:Item>'),
         );
-    }
-
-    public function testANativeSelect(): void
-    {
-        self::assertSame(
-            '<select data-slot="native-select" data-size="sm" class="isSmall" name="c"><optgroup label="G" data-slot="native-select-optgroup"><option data-slot="native-select-option" value="a" selected="">A</option></optgroup></select>',
-            $this->render('<twig:NativeSelect size="sm" name="c"><twig:NativeSelect:OptGroup label="G"><twig:NativeSelect:Option value="a" selected>A</twig:NativeSelect:Option></twig:NativeSelect:OptGroup></twig:NativeSelect>'),
-        );
-        self::assertSame('<select data-slot="native-select" data-size="default"></select>', $this->render('<twig:NativeSelect />'));
     }
 
     public function testAProgressKeepsItsValueWithinItsBounds(): void

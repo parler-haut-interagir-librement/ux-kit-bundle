@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=6009a77028c435f1baf42de6eb72835813749cde5443a882e9134c859178d4c0 -->
+<!-- phil-dev source-sha256=18dab8068a269dabf55fbce3f0fba0e21b6d75b802b81b9bd3d085fc89212dd2 -->
 # phil/ux-kit-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ux-kit-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ux-kit-bundle)
 
-**Le kit PHIL UX pour le Symfony UX Toolkit : les mêmes recettes que le kit Shadcn, habillées par phil-ux, installées
-avec `ux:install --kit`.**
+**Des composants accessibles pour le Symfony UX Toolkit : des recettes Twig habillées par phil-ux, images adaptatives
+comprises, installées avec `ux:install --kit`.**
 
 Le kit est un dossier de recettes disposé comme le Symfony UX Toolkit l'attend, son `manifest.json` à la racine. Chaque
 recette est un composant Twig — et son contrôleur Stimulus quand il bouge —, que `ux:install` copie dans l'application,
@@ -12,9 +12,8 @@ où il devient le code de l'application. L'apparence vient de phil-ux, la feuill
 [`phil/ux-css`](https://github.com/parler-haut-interagir-librement/ux-css), dont dépend chaque recette ; les recettes
 n'apportent que leur Twig et leur Stimulus.
 
-Le kit reprend les noms des recettes, les props, les blocs et les contrôleurs Stimulus du kit Shadcn, pour qu'un bundle
-fonctionne avec l'un ou l'autre kit, et ajoute des recettes qui lui sont propres. Leurs versions Tailwind, sous les mêmes
-noms et props, sont le kit [`phil/ux-kit-shadcn`](https://github.com/parler-haut-interagir-librement/ux-kit-shadcn).
+Les recettes venues du kit Shadcn en gardent les noms ; leurs props suivent les vocabulaires partagés de PHIL UX. C'est
+le seul kit avec lequel les bundles PHIL dessinent.
 
 ## État
 
@@ -42,7 +41,7 @@ noms et props, sont le kit [`phil/ux-kit-shadcn`](https://github.com/parler-haut
 | [Popover](popover/README.md) | composant | Un panneau ouvert par un bouton, sur l'API popover du HTML : il s'ouvre et se ferme, Échap et un clic à l'extérieur le ferment, sans JavaScript ; le contrôleur le place à côté de son bouton. | Implémenté et testé |
 | [QrCode](qr-code/README.md) | composant | Un code QR dans une figure, avec ce qu'il contient écrit à côté, un lien pour une adresse web, dessiné sur le serveur par `phil/qr-code-bundle`. | Implémenté et testé |
 | [Tabs](tabs/README.md) | composant | Des onglets au-dessus de panneaux. Sans JavaScript, chaque panneau s'affiche ; avec lui, un à la fois, les flèches, Début et Fin passant d'un onglet à l'autre. | Implémenté et testé |
-| [Accordion](accordion/README.md) | composant | Des sections qui s'ouvrent et se ferment, sur `details` et `summary` : elles fonctionnent sans JavaScript, le navigateur en gardant une seule ouverte à la fois ; le contrôleur ajoute les flèches, Début et Fin. | Implémenté et testé |
+| [Accordion](accordion/README.md) | composant | Des sections qui s'ouvrent et se ferment, sur `details` et `summary`, sans script : le navigateur en garde une seule ouverte à la fois par le `name` que partagent ses éléments. | Implémenté et testé |
 | [Dialog](dialog/README.md) | composant | Une fenêtre modale, sur l'élément natif `dialog` et ses invocateurs : le navigateur rend la page inerte, garde le focus à l'intérieur, la ferme sur Échap et rend le focus. | Implémenté et testé |
 | [Sheet](sheet/README.md) | composant | Un panneau qui glisse depuis un bord de l'écran : un `Dialog` qui se tient d'un côté, avec le même contrôleur. | Implémenté et testé |
 | [Switch](switch/README.md) | composant | Un contrôle marche-arrêt : une case à cocher au rôle `switch`, que le navigateur coche et soumet sans JavaScript. | Implémenté et testé |
@@ -56,7 +55,7 @@ noms et props, sont le kit [`phil/ux-kit-shadcn`](https://github.com/parler-haut
 | [Avatar](avatar/README.md) | composant | L'image d'une personne, par-dessus les initiales qui s'affichent quand elle manque ou est brisée, sans script. | Implémenté et testé |
 | [Input](input/README.md) | composant | Un champ de texte ; tout attribut atteint l'élément. | Implémenté et testé |
 | [Label](label/README.md) | composant | Le nom d'un contrôle de formulaire. | Implémenté et testé |
-| [Select](select/README.md) | composant | Une liste d'options parmi lesquelles en choisir une, soumise comme un champ du formulaire quand elle a un `name`. Pour une page sans JavaScript, l'élément `select` est habillé par phil-ux à lui seul. | Implémenté et testé |
+| [Select](select/README.md) | composant | L'élément `select` du navigateur, personnalisable sous `appearance: base-select`, sans JavaScript. | Implémenté et testé |
 | [Separator](separator/README.md) | composant | Une ligne entre deux parties d'une page. | Implémenté et testé |
 | [Textarea](textarea/README.md) | composant | Un champ de plusieurs lignes. | Implémenté et testé |
 | [Checkbox](checkbox/README.md) | composant | Une case à cocher, dessinée par phil-ux. | Implémenté et testé |
@@ -70,7 +69,6 @@ noms et props, sont le kit [`phil/ux-kit-shadcn`](https://github.com/parler-haut
 | [ErrorSummary](error-summary/README.md) | composant | Les erreurs d'un formulaire réunies au-dessus de lui, chacune un lien vers son contrôle, qui prend le focus une fois affiché. | Implémenté et testé |
 | [Item](item/README.md) | composant | Une entrée d'une liste : son média, son titre et sa description, ses actions. | Implémenté et testé |
 | [Kbd](kbd/README.md) | composant | Une touche du clavier, ou les touches d'un raccourci, sur `kbd`. | Implémenté et testé |
-| [NativeSelect](native-select/README.md) | composant | L'élément `select` du navigateur, habillé par phil-ux. | Implémenté et testé |
 | [Progress](progress/README.md) | composant | La progression d'une tâche, sur l'élément natif `progress`. | Implémenté et testé |
 | [RadioGroup](radio-group/README.md) | composant | Des boutons radio qui partagent un nom, entre lesquels le navigateur se déplace avec les flèches. | Implémenté et testé |
 | [ScrollArea](scroll-area/README.md) | composant | Une boîte dont le contenu défile à l'intérieur, une région que le clavier atteint quand elle est nommée. | Implémenté et testé |
@@ -94,6 +92,7 @@ noms et props, sont le kit [`phil/ux-kit-shadcn`](https://github.com/parler-haut
 | [FileInput](file-input/README.md) | composant | Un champ de fichier qui accepte aussi un dépôt, et qui liste ce qu'il contient avec la taille de chacun. | Implémenté et testé |
 | [Tag](tag/README.md) | composant | Une courte étiquette, qu'un bouton peut retirer. | Implémenté et testé |
 | [RelativeTime](relative-time/README.md) | composant | Un moment écrit par le serveur comme une date, puis par un script comme le temps écoulé depuis maintenant, qu'il garde juste. | Implémenté et testé |
+| [Time](time/README.md) | composant | Une date, une heure ou les deux, écrites en entier par le serveur dans la langue de la page, dans un `time` que les machines lisent ; avec `isLocal`, réécrites dans le fuseau du lecteur, qui sait que c'est le sien. | Implémenté et testé |
 | [ProgressRing](progress-ring/README.md) | composant | Une progression en anneau, avec le pourcentage au centre. Du CSS et du SVG seulement. | Implémenté et testé |
 | [Sparkline](sparkline/README.md) | composant | Une petite ligne de valeurs, dessinée par le serveur. | Implémenté et testé |
 | [BeforeAfter](before-after/README.md) | composant | Deux images l'une sur l'autre, la première coupée là où le dit un curseur. | Implémenté et testé |
@@ -139,7 +138,11 @@ php bin/console ux:install coming-soon --kit=github.com/parler-haut-interagir-li
 Symfony UX Twig Component 3.7 ou plus récent ; Symfony UX Toolkit 3.9.1 ou plus récent pour installer les recettes ; le
 StimulusBundle pour les recettes qui bougent et l'aperçu flou d'`Image` ; `twig/extra-bundle`, `twig/html-extra`,
 `symfony/web-link` et le bundle de ce paquet pour `Image`, qui liste les hôtes dont une page peut montrer les images ;
-`phil/qr-code-bundle` pour `QrCode` ; Symfony UX Chart.js pour `ChartJs` ; la feuille de style phil-ux de `phil/ux-css`.
+`phil/qr-code-bundle` pour `QrCode` ; Symfony UX Chart.js pour `ChartJs` ; `twig/intl-extra` et l'extension `intl`
+de PHP pour `Time` ; le composant Translation et le bundle de ce paquet, enregistré, pour les recettes dont les mots
+viennent de ses catalogues `phil_ux_kit` : `AutosaveStatus`, `Breadcrumb`, `ColorPicker`, `CopyButton`, `DatePicker`,
+`Dialog`, `FileInput`, `NumberInput`, `Pagination`, `Rating`, `Sheet`, `SkipLink`, `Spinner`, `Tag`, `ThemeSwitcher` et
+`Time`, qui exigent Symfony UX Twig Component 3.9 ; la feuille de style phil-ux de `phil/ux-css`.
 
 ## Contribuer
 
