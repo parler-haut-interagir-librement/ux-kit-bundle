@@ -36,11 +36,13 @@ final class ComponentManifestTest extends TestCase
         }
     }
 
-    public function testTheRecipesOfLotAHaveTheirManifest(): void
+    public function testEveryRecipeHasItsManifest(): void
     {
-        foreach (['time', 'button', 'alert', 'accordion', 'select', 'pagination'] as $recipe) {
-            self::assertFileExists(self::KIT.'/'.$recipe.'/component.json');
-        }
+        $paths = glob(self::KIT.'/*/manifest.json');
+        self::assertIsArray($paths);
+        $without = array_filter(array_map(static fn (string $path): string => basename(\dirname($path)), $paths), static fn (string $recipe): bool => !is_file(self::KIT.'/'.$recipe.'/component.json'));
+
+        self::assertSame([], array_values($without));
     }
 
     #[DataProvider('manifests')]
@@ -64,18 +66,44 @@ final class ComponentManifestTest extends TestCase
     {
         $manifest = $this->manifest($recipe);
         $template = (string) file_get_contents(\sprintf('%s/templates/components/%s.html.twig', $recipe, $this->string($manifest['name'])));
-        self::assertSame(1, preg_match('/\{%-? props(.*?)-?%\}/s', $template, $block));
-        preg_match_all('/^\s*([a-z][A-Za-z]*)(?: = (.+?))?,?$/m', $block[1], $props);
+        // A template without props declares none.
+        preg_match('/\{%-? props(.*?)-?%\}/s', $template, $block);
+        preg_match_all('/^\s*([a-z][A-Za-z]*)(?: = (.+?))?,?$/m', $block[1] ?? '', $props);
 
         self::assertIsArray($manifest['props']);
         $names = array_map(fn (mixed $prop): string => $this->string(\is_array($prop) ? ($prop['name'] ?? null) : null), $manifest['props']);
         self::assertSame($props[1], $names);
+        // A prop without a default in the template is required: `null` alone would not say it.
+        $required = array_filter($manifest['props'], static fn (mixed $prop): bool => \is_array($prop) && true === ($prop['required'] ?? null));
+        self::assertSame(array_values(array_filter($props[1], static fn (string $name, int $index): bool => '' === ($props[2][$index] ?? ''), \ARRAY_FILTER_USE_BOTH)), array_column($required, 'name'));
 
         self::assertIsArray($manifest['variants']);
 
         foreach ($manifest['variants'] as $variant) {
             self::assertIsArray($variant);
             self::assertContains($variant['prop'] ?? null, $names);
+        }
+    }
+
+    #[DataProvider('manifests')]
+    public function testItsShowcaseNamesItsProps(string $recipe): void
+    {
+        $manifest = $this->manifest($recipe);
+        $showcase = $manifest['showcase'] ?? [];
+        self::assertIsArray($showcase);
+        self::assertSame([], array_diff(array_keys($showcase), ['isWide', 'isFramed', 'closed', 'values']));
+        self::assertSame([], array_filter([$showcase['isWide'] ?? true, $showcase['isFramed'] ?? true], static fn (mixed $flag): bool => true !== $flag));
+
+        $types = array_column((array) $manifest['props'], 'type', 'name');
+
+        foreach ((array) ($showcase['closed'] ?? []) as $prop) {
+            self::assertSame('bool', $types[$this->string($prop)] ?? null);
+        }
+
+        foreach ((array) ($showcase['values'] ?? []) as $prop => $values) {
+            self::assertArrayHasKey($prop, $types);
+            self::assertIsArray($values);
+            self::assertNotSame([], $values);
         }
     }
 
@@ -92,12 +120,48 @@ final class ComponentManifestTest extends TestCase
         }
 
         self::assertIsArray($controller);
-        self::assertFileExists(\sprintf('%s/assets/controllers/%s_controller.js', $recipe, str_replace('-', '_', $this->string($controller['identifier'] ?? null))));
-        self::assertFileExists($recipe.'/assets/controllers/'.$this->string($controller['core'] ?? null));
+        $source = $recipe;
+
+        // `recipe`: the controller is that of another recipe, installed with this one.
+        if (null !== $other = $controller['recipe'] ?? null) {
+            $dependencies = $this->json($recipe.'/manifest.json')['dependencies'] ?? null;
+            self::assertIsArray($dependencies);
+            self::assertContains($other, (array) ($dependencies['recipe'] ?? []));
+            $source = self::KIT.'/'.$this->string($other);
+        }
+
+        foreach ($this->identifiers($controller) as $identifier) {
+            self::assertFileExists(\sprintf('%s/assets/controllers/%s_controller.js', $source, str_replace('-', '_', $identifier)));
+        }
+
+        foreach ([$controller['core'] ?? null, ...(array) ($controller['modules'] ?? [])] as $module) {
+            self::assertFileExists($source.'/assets/controllers/'.$this->string($module));
+        }
     }
 
     #[DataProvider('manifests')]
-    public function testItsMessagesAreInBothCatalogsAndUsedByTheRecipe(string $recipe): void
+    public function testEveryControllerOfTheTemplatesIsDeclared(string $recipe): void
+    {
+        $controller = $this->manifest($recipe)['controller'] ?? null;
+        $declared = \is_array($controller) ? $this->identifiers($controller) : [];
+
+        preg_match_all('/data-controller="([^"{]+)"|\'data-controller\': \'([^\']+)\'/', $this->templates($recipe), $matches);
+        $named = array_filter(explode(' ', implode(' ', [...$matches[1], ...$matches[2]])), static fn (string $identifier): bool => '' !== $identifier);
+
+        self::assertSame([], array_values(array_diff($named, $declared)));
+    }
+
+    #[DataProvider('manifests')]
+    public function testEveryMessageOfTheTemplatesIsDeclared(string $recipe): void
+    {
+        $translations = $this->manifest($recipe)['translations'] ?? null;
+        $declared = \is_array($translations) ? (array) ($translations['keys'] ?? []) : [];
+
+        self::assertEqualsCanonicalizing($this->messages($this->templates($recipe)), $declared);
+    }
+
+    #[DataProvider('manifests')]
+    public function testItsMessagesAreInBothCatalogs(string $recipe): void
     {
         $translations = $this->manifest($recipe)['translations'] ?? null;
 
@@ -110,9 +174,6 @@ final class ComponentManifestTest extends TestCase
 
         self::assertIsArray($translations);
         self::assertSame('phil_ux_kit', $translations['domain'] ?? null);
-        $templates = [...(array) glob($recipe.'/templates/components/*.html.twig'), ...(array) glob($recipe.'/templates/components/*/*.html.twig')];
-        self::assertContainsOnlyString($templates);
-        $source = implode('', array_map(file_get_contents(...), $templates));
         self::assertIsArray($translations['keys'] ?? null);
 
         foreach (self::LOCALES as $locale) {
@@ -122,7 +183,6 @@ final class ComponentManifestTest extends TestCase
             foreach ($translations['keys'] as $key) {
                 self::assertIsString($key);
                 self::assertArrayHasKey($key, $catalog, $locale);
-                self::assertStringContainsString("'".$key."'|trans", $source, $key);
             }
         }
     }
@@ -141,20 +201,29 @@ final class ComponentManifestTest extends TestCase
         $used = [];
 
         foreach ($templates as $template) {
-            preg_match_all("/'([^']+)'\\|trans\\(/", (string) file_get_contents($template), $matches);
+            $messages = $this->messages((string) file_get_contents($template));
 
-            if ([] === $matches[1]) {
+            if ([] === $messages) {
                 continue;
             }
 
-            array_push($used, ...$matches[1]);
+            array_push($used, ...$messages);
             $recipe = \dirname($template, 'components' === basename(\dirname($template)) ? 3 : 4);
             $dependencies = $this->json($recipe.'/manifest.json')['dependencies'] ?? null;
             self::assertIsArray($dependencies);
             self::assertContains('symfony/translation:^8.2', (array) ($dependencies['composer'] ?? []), $recipe.' installs the translator its template calls');
         }
 
-        self::assertEqualsCanonicalizing(array_keys((array) require self::KIT.'/translations/phil_ux_kit+intl-icu.en.php'), array_values(array_unique($used)));
+        // The pages of the showcase have words of their own.
+        foreach ((array) glob(self::KIT.'/templates/showcase/*.html.twig') as $template) {
+            array_push($used, ...$this->messages((string) file_get_contents((string) $template)));
+        }
+
+        // The filter `value_change` writes a word of its own.
+        preg_match_all("/->trans\\('([^']+)', \\[\\], 'phil_ux_kit'/", (string) file_get_contents(self::KIT.'/src/Infrastructure/Twig/TextExtension.php'), $filters);
+        array_push($used, ...$filters[1]);
+
+        self::assertEqualsCanonicalizing($this->catalog(), array_values(array_unique($used)));
     }
 
     #[DataProvider('manifests')]
@@ -172,6 +241,50 @@ final class ComponentManifestTest extends TestCase
         foreach ($this->manifest($recipe)['classes'] as $class) {
             self::assertMatchesRegularExpression('/\.'.$this->string($class).'\b/', $css);
         }
+    }
+
+    /**
+     * @param array<array-key, mixed> $controller
+     *
+     * @return list<string> the identifier of the controller, then those of the `others` its recipe brings
+     */
+    private function identifiers(array $controller): array
+    {
+        $others = array_map(static fn (mixed $other): mixed => \is_array($other) ? ($other['identifier'] ?? null) : null, array_values((array) ($controller['others'] ?? [])));
+
+        return array_map($this->string(...), [$controller['identifier'] ?? null, ...$others]);
+    }
+
+    private function templates(string $recipe): string
+    {
+        $templates = [...(array) glob($recipe.'/templates/components/*.html.twig'), ...(array) glob($recipe.'/templates/components/*/*.html.twig')];
+        self::assertContainsOnlyString($templates);
+
+        return implode('', array_map(file_get_contents(...), $templates));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function messages(string $source): array
+    {
+        preg_match_all("/'([^']+)'\\|trans\\(/", $source, $matches);
+        // `('image.creation.' ~ _code)|trans`: one message for each code of the list the template keeps.
+        preg_match_all("/\\('([^']+\\.)' ~ \\w+\\)\\|trans\\(/", $source, $families);
+        $family = array_filter($this->catalog(), static fn (string $message): bool => array_any($families[1], static fn (string $prefix): bool => str_starts_with($message, $prefix) && str_contains($source, "'".substr($message, \strlen($prefix))."'")));
+
+        return array_values(array_unique([...$matches[1], ...$family]));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function catalog(): array
+    {
+        $messages = array_keys((array) require self::KIT.'/translations/phil_ux_kit+intl-icu.en.php');
+        self::assertContainsOnlyString($messages);
+
+        return $messages;
     }
 
     /**

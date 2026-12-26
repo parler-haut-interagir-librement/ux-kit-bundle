@@ -22,6 +22,7 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
+        "ext-intl": "*",
         "ext-mbstring": "*",
         "phil/url": "^0.2@dev || ^0.3@dev",
         "psr/clock": "^1.0",
@@ -31,12 +32,16 @@
         "symfony/dependency-injection": "^8.2",
         "symfony/http-foundation": "^8.2.2",
         "symfony/http-kernel": "^8.2.2",
+        "symfony/translation-contracts": "^3.6",
         "twig/twig": "^3.32.1"
     },
     "require-dev": {
+        "ext-dom": "*",
         "ext-gd": "*",
+        "ext-libxml": "*",
         "liip/imagine-bundle": "^2.19",
         "phil/almanac": "^0.2@dev",
+        "phil/bench": "^0.1@dev",
         "phil/qr-code-bundle": "^0.1@dev",
         "phil/structured-data": "^0.2@dev",
         "php-webdriver/webdriver": "^1.16",
@@ -46,6 +51,7 @@
         "symfony/asset": "^8.2",
         "symfony/asset-mapper": "^8.2",
         "symfony/console": "^8.2",
+        "symfony/filesystem": "^8.2",
         "symfony/framework-bundle": "^8.2",
         "symfony/panther": "^2.4",
         "symfony/routing": "^8.2.2",
@@ -63,14 +69,19 @@
         "ext-gd": "To compare the screenshots of the browser test case of src/Test/ with their references",
         "liip/imagine-bundle": "For image_filters(), the props of a picture from the filter sets of LiipImagine",
         "phil/almanac": "For seasonal_decor(), the holiday of the day and its decor, from the rules of the configuration",
+        "phil/highlight-bundle": "For the filter highlight, which colours the code of the Preview recipe and of the showcase",
+        "phil/markup-bundle": "For the filter markup_html, which draws the Markdown of the READMEs in the showcase",
         "phil/structured-data": "For image_json_ld(), the ImageObject of an image in JSON-LD, which the structured prop of the image recipes writes",
         "php-webdriver/webdriver": "To extend the browser test case of src/Test/",
         "phpunit/phpunit": "To extend the browser test case of src/Test/",
         "symfony/asset-mapper": "For image_sources(), the props of a picture from the files of an image among the assets",
         "symfony/console": "For phil:ux-kit:migrate-images, which proposes the image recipes in place of the img and picture elements of templates",
         "symfony/panther": "To extend the browser test case of src/Test/",
+        "symfony/routing": "For the pages of the showcase, off by default",
+        "symfony/twig-bundle": "For the pages of the showcase, off by default",
         "symfony/ux-image": "For ux_image_props(), the props of the image recipes from the provider, the presets and the formats of Symfony UX Image",
-        "symfony/web-link": "For the preload of the main image of a page, which the image recipe requires"
+        "symfony/web-link": "For the preload of the main image of a page, which the image recipe requires",
+        "symfony/yaml": "For the translations of the descriptions of the props in the showcase"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
@@ -86,7 +97,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.10.x-dev"
+            "dev-main": "0.11.x-dev"
         }
     }
 }

@@ -13,6 +13,7 @@
             "name": "id",
             "type": "string",
             "default": null,
+            "required": true,
             "description": "The id of the accordion, the prefix of the ids of its parts, and the name its items share."
         },
         {
@@ -81,10 +82,6 @@
         {
             "case": "a browser without the name of details",
             "behaviour": "The items open and close each on their own, as with multiple."
-        },
-        {
-            "case": "markup written by hand with isAccordion",
-            "behaviour": "Dressed the same by phil-ux until it uses the component."
         }
     ],
     "tests": {

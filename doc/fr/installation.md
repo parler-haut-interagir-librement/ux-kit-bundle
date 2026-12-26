@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=83c1c25005a1f8a388e0cb762047cc1e20c3403c702aac8961795d3ae9271b86 -->
+<!-- phil-dev source-sha256=558da17ef78693d9a75ac5a099cff27a1cb0a5dd3a83521307b666623ea8e3a0 -->
 # Installation
 
 ## La feuille de style
@@ -6,6 +6,15 @@
 Chaque recette tire son apparence de phil-ux. Installez-la une fois, comme l'explique son [guide d'installation](https://github.com/parler-haut-interagir-librement/ux-css/blob/main/doc/installation.md)
 — `composer require phil/ux-css` avec AssetMapper, `npm install @phil/ux-css`, ou une copie de
 `dist/phil-ux.css` — et liez-la depuis le gabarit de base.
+
+## Navigateurs
+
+Les recettes visent [Baseline](https://web.dev/baseline) « newly available », comme phil-ux : ce que Chrome, Edge,
+Firefox et Safari courants ont tous. Son [guide d'installation](https://github.com/parler-haut-interagir-librement/ux-css/blob/main/doc/installation.md)
+liste ce que seuls certains ont, et ce que la page fait sans. Les fonctions les plus récentes dont les recettes dépendent
+gardent un repli à elles : les contrôleurs de `Dialog`, `Sheet`, `AlertDialog` et `Lightbox` exécutent `command` et
+`commandfor`, de décembre 2025, et le clic sur l'arrière-plan de `closedby`, de décembre 2026, là où le navigateur ne le
+fait pas. Sans script, une recette montre encore son contenu et envoie son champ.
 
 ## Avec `ux:install`
 
@@ -57,6 +66,66 @@ Image, `symfony/ux-image` avec son bundle inscrit ; `image_json_ld()`, qu'appell
 `structured` des recettes d'images, écrit par `phil/structured-data`. Chacun reste facultatif, et la fonction le dit
 quand son paquet manque.
 
+## Les recettes qu'appelle un bundle
+
+Un bundle qui dessine avec le kit exige `phil/ux-kit-bundle` et déclare dans son `composer.json` les recettes
+qu'appellent ses gabarits ; celles dont une recette dépend viennent avec elle :
+
+```json
+{
+    "extra": {
+        "phil-ux-kit": {
+            "recipes": ["alert", "button"]
+        }
+    }
+}
+```
+
+Ses gabarits nomment chaque composant par `phil_ux_kit()`, puisque l'application peut installer les recettes dans un
+sous-dossier et que le Toolkit ne réécrit les noms que dans les fichiers qu'il copie :
+
+```twig
+{% component (phil_ux_kit('Button')) with {type: 'submit'} %}{% block content %}Vote{% endblock %}{% endcomponent %}
+```
+
+Rien ne copie les recettes tout seul dans l'application. À la construction du conteneur, donc aussi au premier démarrage
+après un déploiement, un avertissement sur le canal `phil_ux_kit` donne les recettes déclarées qui manquent, ou qui sont
+incomplètes, les paquets qui les appellent et les commandes à copier :
+
+```text
+- button, called by acme/polls-bundle: php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+```
+
+```yaml
+# config/packages/phil_ux_kit.yaml
+phil_ux_kit:
+    components:
+        subdirectory: null   # that of the UX Toolkit when null; "ui" for <twig:ui:Button>, "" for none
+    recipes:
+        check: true          # false when classes stand in for the templates of the recipes
+```
+
+Le sous-dossier vient de `ux_toolkit.components.subdirectory`. Là où l'UX Toolkit n'est pas installé, comme en
+production quand il est une dépendance de développement, répétez-le dans `phil_ux_kit.components.subdirectory`.
+
+## La page d'un bundle
+
+`@PhilUxKit/layout.html.twig` est la page qu'étendent les gabarits d'un bundle : la feuille `phil-ux/phil-ux.css` par
+`asset()`, le lien vers le contenu, puis `main`. Elle n'écrit aucun style, donc une politique de sécurité du contenu
+stricte tient. Un bundle qui l'étend déclare la recette `skip-link`.
+
+```twig
+{% extends '@PhilUxKit/layout.html.twig' %}
+
+{% block title %}Votes{% endblock %}
+
+{% block content %}<h1>Votes</h1>{% endblock %}
+```
+
+Ses autres blocs sont `body`, tout le contenu de `body`, `head`, vide, `stylesheets` et `javascripts`, vide. La langue
+est celle de la requête. L'application remplace la page pour tous les bundles dans
+`templates/bundles/PhilUxKitBundle/layout.html.twig`.
+
 ## Tant que le dépôt n'est pas publié
 
 Copiez les fichiers des recettes dont la page a besoin, depuis ce dossier, en gardant leurs noms :
@@ -65,7 +134,7 @@ Copiez les fichiers des recettes dont la page a besoin, depuis ce dossier, en ga
 |---|---|---|
 | Logo | `logo/templates/components/Logo.html.twig` | `templates/components/Logo.html.twig` |
 | AnimatedHeadline | `animated-headline/templates/components/AnimatedHeadline.html.twig` | `templates/components/AnimatedHeadline.html.twig` |
-| AnimatedHeadline | `animated-headline/assets/controllers/animated_headline_controller.js` | `assets/controllers/animated_headline_controller.js` |
+| AnimatedHeadline | `animated-headline/assets/controllers/` | `assets/controllers/` |
 | Illustration | `illustration/templates/components/Illustration.html.twig` | `templates/components/Illustration.html.twig` |
 | Image | `image/templates/components/` | `templates/components/` |
 | Image | `image/assets/controllers/` | `assets/controllers/` |
@@ -121,6 +190,9 @@ Copiez les fichiers des recettes dont la page a besoin, depuis ce dossier, en ga
 | Tag | `tag/assets/controllers/` | `assets/controllers/` |
 | RelativeTime | `relative-time/templates/components/` | `templates/components/` |
 | RelativeTime | `relative-time/assets/controllers/` | `assets/controllers/` |
+| Link | `link/templates/components/` | `templates/components/` |
+| Highlight | `highlight/templates/components/` | `templates/components/` |
+| Highlight | `highlight/assets/controllers/` | `assets/controllers/` |
 | Time | `time/templates/components/` | `templates/components/` |
 | Time | `time/assets/controllers/` | `assets/controllers/` |
 | ProgressRing | `progress-ring/templates/components/` | `templates/components/` |
@@ -129,10 +201,13 @@ Copiez les fichiers des recettes dont la page a besoin, depuis ce dossier, en ga
 | BeforeAfter | `before-after/assets/controllers/` | `assets/controllers/` |
 | ThemeSwitcher | `theme-switcher/templates/components/` | `templates/components/` |
 | ThemeSwitcher | `theme-switcher/assets/controllers/` | `assets/controllers/` |
+| Preview | `preview/templates/components/` | `templates/components/` |
+| Preview | `preview/assets/controllers/` | `assets/controllers/` |
+| Playground | `playground/templates/components/` | `templates/components/` |
+| Playground | `playground/assets/controllers/` | `assets/controllers/` |
 | StickyHeader | `sticky-header/templates/components/` | `templates/components/` |
 | StickyHeader | `sticky-header/assets/controllers/` | `assets/controllers/` |
 | Timeline | `timeline/templates/components/` | `templates/components/` |
-| FloatingLabel | `floating-label/templates/components/` | `templates/components/` |
 | Pagination | `pagination/templates/components/` | `templates/components/` |
 | Carousel | `carousel/templates/components/` | `templates/components/` |
 | Carousel | `carousel/assets/controllers/` | `assets/controllers/` |
@@ -164,7 +239,6 @@ Copiez les fichiers des recettes dont la page a besoin, depuis ce dossier, en ga
 | LoginForm | `login-form/templates/components/` | `templates/components/` |
 | SignupForm | `signup-form/templates/components/` | `templates/components/` |
 | Chart | `chart/templates/components/` | `templates/components/` |
-| ChartJs | `chart-js/templates/components/` | `templates/components/` |
 
 Puis :
 
@@ -174,4 +248,4 @@ composer require symfony/ux-twig-component symfony/stimulus-bundle
 
 Le StimulusBundle enregistre chaque contrôleur de `assets/controllers/` sous son nom de fichier : le contrôleur copié
 est `animated-headline`, comme le gabarit le nomme. `AlertDialog` tourne sur le contrôleur de `Dialog`, copié avec
-lui ; `ChartJs` demande `composer require symfony/ux-chartjs`.
+lui.

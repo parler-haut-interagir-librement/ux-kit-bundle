@@ -1,20 +1,24 @@
-<!-- phil-dev source-sha256=406b99d90b01c27d527e16580d7f1ab13a145f1877f4f1cef4b02aa565eb4a27 -->
+<!-- phil-dev source-sha256=732049c8ab69c65cea683a4ef6cd3fd72ad821766107330d9503caf8a608cef6 -->
 # Points d'extension
 
 | Point | Comment |
 |---|---|
 | Le balisage d'une recette | Une fois installé, le composant est le code de l'application : changez-le dans `templates/components/` |
+| Un composant à soi | Les règles du kit, dans [Défauts à ne pas reprendre](pitfalls.md), HTML des usagers compris |
 | La racine d'un composant | Tout attribut donné au composant va sur sa racine ; une `class` s'ajoute à la sienne |
 | L'apparence | Les jetons et les couches de phil-ux, surchargés dans la feuille de style de l'application |
 | Le rythme du titre | Les props `pause`, `duration` et `loop` ; le texte du bouton, `pauseLabel` et `playLabel` |
 | Le choix de l'illustration | La prop `seed` : un jour de l'année, un identifiant, un nombre fixe dans les tests |
 | Le contenu de la page « bientôt » | Le bloc `content` |
 | Plus de champs dans un formulaire de connexion ou d'inscription | Le bloc `content` de `LoginForm` et de `SignupForm` ; leurs noms de champs et leurs identifiants en props |
-| Les couleurs des séries d'un graphique | Les tonalités de phil-ux, `isPrimary` à `isNeutral`, dont la feuille de style de l'application surcharge les jetons `--phil-tone-*` ; les tirets sur `.isChartLine.isInfo` et les autres |
+| Les couleurs des séries d'un graphique | Les tonalités de phil-ux, `isPrimary` à `isNeutral`, dont la feuille de style de l'application surcharge les jetons `--phil-tone-*` ; les tirets sur `[data-slot="chart-line"].isInfo` et les autres |
 | Les noms des copies | La configuration `ux_toolkit` de l'application : dossiers et sous-dossier |
+| Les noms par lesquels un bundle appelle les recettes | `phil_ux_kit.components.subdirectory`, celui d'`ux_toolkit` quand il est nul : voir [Installation](installation.md#les-recettes-quappelle-un-bundle) |
+| La page des bundles | Les blocs de `@PhilUxKit/layout.html.twig`, ou `templates/bundles/PhilUxKitBundle/layout.html.twig` à sa place |
+| La vitrine des recettes | `phil_ux_kit.showcase`, éteinte par défaut, et la section `showcase` d'un `component.json` : voir [La vitrine](showcase.md) |
 | Les textes d'une recette | Ses props et ses blocs : `closeLabel`, `label`, `text`, `pauseLabel`, `placeholder`… ; pour toutes les pages, les messages du domaine `phil_ux_kit` dans le catalogue de l'application |
 | Une recette du kit Common | Installée depuis le kit Common, avec `--kit=common` |
-| Ce que le navigateur fait nativement | `dialog` et `sheet` portent `closedby="any"`, `AlertDialog` `closedby="closerequest"`, tous trois `command` et `commandfor` ; le contrôleur `dialog` ne fait que ce que le navigateur ne fait pas, comme le détectent `hasInvokers()` et `hasLightDismiss()` |
+| Ce que le navigateur fait nativement | `dialog`, `sheet` et `AlertDialog` portent `closedby="closerequest"`, les deux premiers `closedby="any"` avec `isLightDismiss`, tous trois `command` et `commandfor` ; le contrôleur `dialog` ne fait que ce que le navigateur ne fait pas, comme le détectent `hasInvokers()` et `hasLightDismiss()` |
 | Les props d'une image pour un objet de l'application | Un service qui implémente `Phil\UxKitBundle\Application\Contract\PicturePropsProvider`, balisé `phil_ux_kit.picture_props` par l'autoconfiguration, que `picture_props()` interroge |
 | Le graphe de la page | Un `NodeCollector` de `phil/structured-data`, que rejoint l'`ImageObject` d'une image structurée au lieu d'un script à elle |
 | Combien une personne est célébrée | `data-celebrations="all"`, `discreet` ou `none` sur la racine, ou sur n'importe quel ancêtre d'une `Celebration` ; avec phil/settings-bundle, un choix de la section `display` dont l'`html_attribute` est `celebrations` : voir le README de la recette |

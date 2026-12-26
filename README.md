@@ -37,7 +37,7 @@ the only kit the PHIL bundles draw with.
 | [ButtonGroup](button-group/README.md) | component | Buttons that belong together, joined: a view switcher, the previous and next periods. | Implemented and tested |
 | [Card](card/README.md) | component | A card: its picture, a header, its content and a footer. | Implemented and tested |
 | [Empty](empty/README.md) | component | What a list shows when it has nothing: a picture, a title, a sentence, and what to do. | Implemented and tested |
-| [Popover](popover/README.md) | component | A panel opened by a button, on the HTML popover API: it opens and closes, Escape and a click outside close it, without JavaScript; the controller places it next to its button. | Implemented and tested |
+| [Popover](popover/README.md) | component | A panel opened by a button, on the HTML popover API: it opens and closes, Escape and a click outside close it, without JavaScript; the stylesheet places it against its button. | Implemented and tested |
 | [QrCode](qr-code/README.md) | component | A QR code in a figure, with what it holds written beside it, a link for a web address, drawn on the server by `phil/qr-code-bundle`. | Implemented and tested |
 | [Tabs](tabs/README.md) | component | Tabs over panels. Without JavaScript every panel shows; with it, one at a time, the arrows, Home and End moving between the tabs. | Implemented and tested |
 | [Accordion](accordion/README.md) | component | Sections that open and close, on `details` and `summary`, with no script: the browser keeps one open at a time through the `name` its items share. | Implemented and tested |
@@ -90,17 +90,19 @@ the only kit the PHIL bundles draw with.
 | [NumberInput](number-input/README.md) | component | A number field with a button on each side. | Implemented and tested |
 | [FileInput](file-input/README.md) | component | A file field that also takes a drop, listing what it holds with the size of each. | Implemented and tested |
 | [Tag](tag/README.md) | component | A short label, which a button can take away. | Implemented and tested |
-| [RelativeTime](relative-time/README.md) | component | A moment written by the server as a date, then by a script as the time from now, which it keeps right. | Implemented and tested |
+| [RelativeTime](relative-time/README.md) | component | A moment written whole by the server, then by a script as the time from now, which it keeps right. | Implemented and tested |
+| [Link](link/README.md) | component | A link that says in words that it opens a new window, or that its page is still to be written. | Implemented and tested |
+| [Highlight](highlight/README.md) | component | The words searched for, marked in a text whatever their case and their accents. | Implemented and tested |
 | [Time](time/README.md) | component | A date, a time or both, written whole by the server in the language of the page, in a `time` machines read; with `isLocal`, written again in the reader's zone and said to be theirs. | Implemented and tested |
 | [ProgressRing](progress-ring/README.md) | component | Progress as a ring, with the percentage in its centre. Pure CSS and SVG. | Implemented and tested |
 | [Sparkline](sparkline/README.md) | component | A small line of values, drawn by the server. | Implemented and tested |
 | [BeforeAfter](before-after/README.md) | component | Two pictures one above the other, the first cut where a slider says. | Implemented and tested |
 | [Chart](chart/README.md) | component | A chart drawn by the server in SVG, bars or lines, with the table of its values. | Implemented and tested |
-| [ChartJs](chart-js/README.md) | component | A chart of Symfony UX Chart.js in a figure, with its caption and the table of its values. | Implemented and tested |
 | [ThemeSwitcher](theme-switcher/README.md) | component | The choice of the colour scheme, light, dark or the system's, kept in the browser and written on the page before it is first painted. | Implemented and tested |
+| [Preview](preview/README.md) | component | An example of a component: its scene, light or dark apart from the page, its code to copy, or a page of the site in a frame the reader resizes. | Implemented and tested |
+| [Playground](playground/README.md) | component | An example whose props the reader changes, rendered again by the server at each choice, by a button without a script. | Implemented and tested |
 | [StickyHeader](sticky-header/README.md) | component | The header of the page, kept at the top of the screen, anchors stopping below it; it may slide away while the reader scrolls down, inert while hidden. | Implemented and tested |
 | [Timeline](timeline/README.md) | component | Dated entries down a line, each with its marker, its date and its content. | Implemented and tested |
-| [FloatingLabel](floating-label/README.md) | component | A field whose label sits inside the empty control and moves above it once the control holds a value or has the focus. | Implemented and tested |
 
 ## Documentation
 
@@ -109,8 +111,10 @@ the only kit the PHIL bundles draw with.
 | [Installation](doc/installation.md) | `ux:install` from the public repository, the files to copy until then, the stylesheet. |
 | [Recipes](doc/recipes.md) | Each recipe, its props, blocks and controller. |
 | [Images](doc/images.md) | Choosing `layout` and `sizes`, the checklist of the largest contentful paint, and `phil:ux-kit:migrate-images`, which moves hand-written images to the recipes. |
+| [The showcase](doc/showcase.md) | The pages of the recipes, off by default: examples, variants, playground, props and files. |
 | [A coming soon page](doc/coming-soon.md) | A whole page built from the `ComingSoon` block. |
 | [Extension points](doc/extension-points.md) | What an application changes, and how. |
+| [Pitfalls](doc/pitfalls.md) | What component kits often get wrong, and the rules of this one, untrusted HTML included. |
 | [Testing](doc/testing.md) | How the kit is tested. |
 | [Reference](doc/reference.md) | Every file of the kit. |
 
@@ -134,14 +138,15 @@ php bin/console ux:install coming-soon --kit=github.com/parler-haut-interagir-li
 
 ## Requirements
 
-Symfony UX Twig Component 3.7 or later; Symfony UX Toolkit 3.9.1 or later to install the recipes; the StimulusBundle for
-the recipes that move and the blurred preview of `Image`; `twig/extra-bundle`, `twig/html-extra`, `symfony/web-link`
-and the bundle of this package for `Image`, which lists the hosts whose images a page may show; `phil/qr-code-bundle`
-for `QrCode`; Symfony UX Chart.js for `ChartJs`; `twig/intl-extra` and the `intl` extension of PHP for `Time`; the
-Translation component and the bundle of this package, registered, for the recipes whose words come from its
-`phil_ux_kit` catalogs: `AutosaveStatus`, `Breadcrumb`, `ColorPicker`, `CopyButton`, `DatePicker`, `Dialog`,
-`FileInput`, `NumberInput`, `Pagination`, `Rating`, `Sheet`, `SkipLink`, `Spinner`, `Tag`, `ThemeSwitcher` and `Time`,
-which require Symfony UX Twig Component 3.9; the phil-ux stylesheet of `phil/ux-css`.
+Symfony UX Twig Component 3.9 or later; Symfony UX Toolkit 3.9.1 or later to install the recipes; the StimulusBundle for
+the recipes that move and the blurred preview of `Image`; `twig/extra-bundle`, `twig/html-extra`, `symfony/web-link` and
+the bundle of this package for `Image`, which lists the hosts whose images a page may show; `phil/qr-code-bundle` for
+`QrCode`; `twig/intl-extra` and the `intl` extension of PHP for `Time` and `RelativeTime`; the Translation component and
+the bundle of this package, registered, for the recipes whose words come from its `phil_ux_kit` catalogs:
+`AnimatedHeadline`, `AutosaveStatus`, `Breadcrumb`, `Carousel`, `Celebration`, `ColorPicker`, `CopyButton`,
+`DatePicker`, `Dialog`, `FileInput`, `Gallery`, `Image`, `Lightbox`, `Link`, `NumberInput`, `Pagination`, `Picture`,
+`Playground`, `Podium`, `Preview`, `Rating`, `ReactionPicker`, `ScratchCard`, `SeasonalDecor`, `Sheet`, `SkipLink`,
+`Spinner`, `Tag`, `ThemeSwitcher`, `Time` and `Video`; the phil-ux stylesheet of `phil/ux-css`.
 
 ## Contributing
 

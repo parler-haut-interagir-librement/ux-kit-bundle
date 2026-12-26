@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import AnimatedHeadlineController, { BUDGET, next, timing } from '../../animated-headline/assets/controllers/animated_headline_controller.js';
+import AnimatedHeadlineController from '../../animated-headline/assets/controllers/animated_headline_controller.js';
+import { BUDGET, next, timing } from '../../animated-headline/assets/controllers/animated_headline_core.js';
 
 class ClassList {
     constructor(...names) { this.names = new Set(names); }
@@ -393,4 +394,10 @@ test('without a clip or words, it does nothing', () => {
     empty.controller.connect();
     assert.equal(empty.reveal.style.properties.size, 0);
     empty.controller.disconnect();
+});
+
+test('the words of the button are those of the template, never words of the controller', () => {
+    for (const name of ['pauseLabel', 'playLabel']) {
+        assert.equal(AnimatedHeadlineController.values[name], String);
+    }
 });

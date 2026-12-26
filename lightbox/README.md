@@ -1,8 +1,8 @@
 # Lightbox
 
 An image enlarged in a modal dialog: its thumbnail in a button that opens the native `dialog` by the invokers of HTML,
-`command="show-modal"` and `commandfor`; Escape, its close button and a click on its backdrop, `closedby="any"`, close
-it, and the browser gives the focus back to the thumbnail. Its Stimulus controller, `lightbox`, stands in only where
+`command="show-modal"` and `commandfor`; Escape and its close button close it, a click on its backdrop too with
+`isLightDismiss`, and the browser gives the focus back to the thumbnail. Its Stimulus controller, `lightbox`, stands in only where
 the browser runs neither the invokers nor `closedby`.
 
 ```twig {"preview":true}
@@ -24,7 +24,6 @@ the browser runs neither the invokers nor `closedby`.
     :height="360"
     :full="{src: asset('images/bridge.jpg'), width: 1600, height: 1200}"
     openLabel="{{ 'image.enlarge'|trans }}"
-    closeLabel="{{ 'dialog.close'|trans }}"
 />
 ```
 
@@ -65,4 +64,10 @@ pixels sharp on both, where enlarging matters most.
 
 The button is named by the image's text alternative, then by `openLabel`, read by screen readers alone; the dialog is
 named by the text alternative, or by the caption when the image is decorative. The full image loads lazily, when the
-dialog opens. The close button reads `closeLabel`. Every text is a prop, for the application to translate.
+dialog opens. The close button reads `closeLabel`.
+
+## Texts
+
+The words come from the `phil_ux_kit` catalogs of the bundle, in English and in French, in the language of the page;
+the application overrides any of them in its own catalog: `lightbox.close` and `image.description`. `closeLabel` and
+`descriptionLabel` replace one for a single page. The creation is said by the messages of the `image` recipe.

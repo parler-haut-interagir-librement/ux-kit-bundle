@@ -40,6 +40,10 @@
                 <twig:Dialog:Footer><twig:Dialog:Close><twig:Button id="cancel-dialog" {{ ...dialog_close_attrs }}>Cancel</twig:Button></twig:Dialog:Close></twig:Dialog:Footer>
             </twig:Dialog:Content>
         </twig:Dialog>
+        <twig:Dialog id="light">
+            <twig:Dialog:Trigger><twig:Button id="open-light" {{ ...dialog_trigger_attrs }}>Open the preview</twig:Button></twig:Dialog:Trigger>
+            <twig:Dialog:Content isLightDismiss><twig:Dialog:Header><twig:Dialog:Title>Preview</twig:Dialog:Title><twig:Dialog:Description>Nothing to lose</twig:Dialog:Description></twig:Dialog:Header></twig:Dialog:Content>
+        </twig:Dialog>
         <twig:Sheet id="panel" side="right">
             <twig:Sheet:Trigger><twig:Button id="open-sheet" {{ ...sheet_trigger_attrs }}>Open sheet</twig:Button></twig:Sheet:Trigger>
             <twig:Sheet:Content><twig:Sheet:Header><twig:Sheet:Title>Panel</twig:Sheet:Title><twig:Sheet:Description>Against the end</twig:Sheet:Description></twig:Sheet:Header></twig:Sheet:Content>
@@ -64,6 +68,10 @@
         <twig:Tooltip id="hint">
             <twig:Tooltip:Trigger><twig:Button id="tip" {{ ...tooltip_trigger_attrs }}>Hover</twig:Button></twig:Tooltip:Trigger>
             <twig:Tooltip:Content>Explained</twig:Tooltip:Content>
+        </twig:Tooltip>
+        <twig:Tooltip id="aside">
+            <twig:Tooltip:Trigger><twig:Button {{ ...tooltip_trigger_attrs }}>Aside</twig:Button></twig:Tooltip:Trigger>
+            <twig:Tooltip:Content side="right" :sideOffset="4">Beside it</twig:Tooltip:Content>
         </twig:Tooltip>
         <label><twig:Switch id="switch" /> Notify</label>
     </section>
@@ -100,6 +108,8 @@
         <twig:FileInput id="photos-field" name="photos" label="Add photos" hint="PNG" accept=".png" :multiple="true" />
         <div class="isCluster" id="tags"><twig:Tag id="tag-one" label="One" :removable="true" /><twig:Tag id="tag-two" label="Two" :removable="true" /><twig:Tag label="Fixed" class="isDanger" /></div>
         <twig:RelativeTime id="moment" datetime="2020-01-01T00:00:00+00:00" locale="en" />
+        <p><twig:Link id="link-external" href="#external" isExternal>Another site</twig:Link>, <twig:Link id="link-wanted" href="#wanted" isWanted>A missing page</twig:Link>, <twig:Link id="link-alone" href="#alone" :isInline="false">A link alone</twig:Link></p>
+        <p><twig:Highlight id="found" text="L’École des beaux-arts" terms="ecole arts" /></p>
         <div class="isCluster"><twig:ProgressRing label="Upload" :value="40" /><twig:ProgressRing label="Waiting" /><twig:Sparkline label="Rising" :values="[2, 4, 3, 9]" :area="true" /></div>
         <twig:BeforeAfter id="compare" label="Cut" :position="30"><twig:block name="after"><div class="demoBlock demoTeal"></div></twig:block><twig:block name="before"><div class="demoBlock demoOrange"></div></twig:block></twig:BeforeAfter>
     </section>
@@ -206,7 +216,7 @@
         <twig:Card size="sm"><twig:Card:Header><twig:Card:Title>Card</twig:Card:Title><twig:Card:Description>Described</twig:Card:Description><twig:Card:Action><twig:Button size="sm" variant="link">Act</twig:Button></twig:Card:Action></twig:Card:Header><twig:Card:Content>Body</twig:Card:Content><twig:Card:Footer>Foot</twig:Card:Footer></twig:Card>
         <twig:Alert variant="danger"><twig:Alert:Title>Alert</twig:Alert:Title><twig:Alert:Description>Said</twig:Alert:Description><twig:Alert:Action><twig:Button variant="outline" size="sm">Undo</twig:Button></twig:Alert:Action></twig:Alert>
         <twig:Avatar:Group><twig:Avatar><twig:Avatar:Fallback>AB</twig:Avatar:Fallback><twig:Avatar:Badge>1</twig:Avatar:Badge></twig:Avatar><twig:Avatar><twig:Avatar:Fallback>CD</twig:Avatar:Fallback></twig:Avatar><twig:Avatar:GroupCount>+3</twig:Avatar:GroupCount></twig:Avatar:Group>
-        <div class="isCluster"><twig:Badge>Badge</twig:Badge><twig:Badge variant="secondary">Two</twig:Badge><twig:Badge variant="outline">Three</twig:Badge><twig:Badge variant="link" as="a" href="#">Four</twig:Badge><twig:Badge id="purple-badge" color="#663399">Five</twig:Badge></div>
+        <div class="isCluster"><twig:Badge>Badge</twig:Badge><twig:Badge variant="secondary">Two</twig:Badge><twig:Badge variant="outline">Three</twig:Badge><twig:Badge variant="link" as="a" href="#">Four</twig:Badge><twig:Badge id="purple-badge" color="#663399">Five</twig:Badge><twig:Badge id="yellow-badge" color="#ffff00">Six</twig:Badge></div>
         <twig:ButtonGroup orientation="vertical"><twig:Button>A</twig:Button><twig:Button>B</twig:Button><twig:Button>C</twig:Button></twig:ButtonGroup>
         <twig:ButtonGroup><twig:Button>A</twig:Button><twig:ButtonGroup:Text>B</twig:ButtonGroup:Text><twig:Button>C</twig:Button></twig:ButtonGroup>
         <twig:Breadcrumb><twig:Breadcrumb:List><twig:Breadcrumb:Item><twig:Breadcrumb:Link href="#">Home</twig:Breadcrumb:Link></twig:Breadcrumb:Item><twig:Breadcrumb:Separator /><twig:Breadcrumb:Item><twig:Breadcrumb:Page>Here</twig:Breadcrumb:Page></twig:Breadcrumb:Item></twig:Breadcrumb:List></twig:Breadcrumb>
@@ -214,7 +224,7 @@
         <twig:Table><twig:Table:Caption>Caption</twig:Table:Caption><twig:Table:Header><twig:Table:Row><twig:Table:Head>A</twig:Table:Head><twig:Table:Head>B</twig:Table:Head></twig:Table:Row></twig:Table:Header><twig:Table:Body><twig:Table:Row><twig:Table:Cell>1</twig:Table:Cell><twig:Table:Cell>2</twig:Table:Cell></twig:Table:Row></twig:Table:Body><twig:Table:Footer><twig:Table:Row><twig:Table:Cell>3</twig:Table:Cell><twig:Table:Cell>4</twig:Table:Cell></twig:Table:Row></twig:Table:Footer></twig:Table>
         <twig:Empty><twig:Empty:Media>?</twig:Empty:Media><twig:Empty:Header><twig:Empty:Title>Nothing</twig:Empty:Title><twig:Empty:Description>Yet</twig:Empty:Description></twig:Empty:Header><twig:Empty:Content><twig:Button>Add</twig:Button></twig:Empty:Content></twig:Empty>
         <twig:Separator /><twig:Spinner /><twig:Skeleton />
-        <twig:Label for="i">Label</twig:Label><twig:Input id="i" /><twig:Textarea>Text</twig:Textarea><label><twig:Checkbox /> Check</label>
+        <twig:Label for="i">Label</twig:Label><twig:Input id="i" /><twig:Textarea aria-label="Notes">Text</twig:Textarea><label><twig:Checkbox /> Check</label>
     </section>
     {#- Button, Alert and Time, the recipes of lot A brought to the rules of the grid: each variant, audited by axe. -#}
     <section id="buttons" class="isCluster">
@@ -274,6 +284,56 @@
         <p id="nest" data-egg-nest>A nest for the eggs of the hunt.</p>
         {#- The decor waits in a template, so that it draws only for the tests that put it in the page. -#}
         <template id="decor"><twig:SeasonalDecor decor="snow" holiday="test-holiday" :eggs="2" code="g o" codeMessage="Secret found" :duration="2000" /></template>
+    </section>
+    {#- The recipes no other section shows, for the audit of every recipe by axe. -#}
+    <section id="others" class="isStack">
+        <twig:StickyHeader><a href="#main">Home</a></twig:StickyHeader>
+        <form action="#"><twig:AutosaveStatus /></form>
+        <twig:ComingSoon :landmarks="false" :logoSrc="wide|replace({COLOUR: 'navy'})" logoAlt="Studio" eyebrow="Coming soon" words="Studio" :paragraphs="['Our new site opens soon.']" :illustrations="[square|replace({COLOUR: 'teal'})]" illustrationAlt="A building site" />
+        <twig:Illustration :candidates="[wide|replace({COLOUR: 'navy'})]" alt="A navy band" />
+        <twig:Lightbox id="alone" :src="square|replace({COLOUR: 'teal'})" alt="A teal square" :width="200" :height="200" openLabel="Enlarge" />
+        <twig:QrCode content="https://example.com/tickets/42" alt="The ticket" />
+        <div class="isCluster">
+            <twig:ReactionButton label="Like" emoji="&#x1F44D;" :count="3" countLabel="3 reactions" />
+            <twig:ReactionButton label="Thanks" emoji="&#x1F64F;" :pressed="true" />
+            <twig:ReactionPicker label="More reactions" :groups="[{label: 'Emojis', options: [{label: 'Cheer', emoji: '&#x1F389;', image: null, imageAlt: null, attributes: {name: 'react', value: 'cheer'}}]}]" />
+        </div>
+        <twig:Timeline label="History"><twig:Timeline:Item datetime="2026-03-01">The first version.</twig:Timeline:Item><twig:Timeline:Item datetime="2026-11-12" dateLabel="Autumn 2026">The second.</twig:Timeline:Item></twig:Timeline>
+        {#- Without its controller, which would write over the scheme the modes set. -#}
+        {{ component('ThemeSwitcher')|replace({' data-controller="theme-switcher"': ''})|raw }}
+    </section>
+    <section id="previews" class="isStack">
+        <twig:Preview id="scene" title="A button" code="<twig:Button>Save</twig:Button>" :isOpen="true"><twig:Button variant="outline">Save</twig:Button></twig:Preview>
+        <twig:Preview id="framed" title="Two columns" src="media/frame.html" theme="{{ theme }}" />
+    </section>
+    <section id="playgrounds">
+        {#- The page asked for is a file: the choices of the query change nothing in it. ShowcaseTest covers the whole way. -#}
+        <twig:Playground id="try" title="Its props" action="media/playground.html" code="<twig:Button>Save</twig:Button>" :controls="[{name: 'variant', type: 'choice', values: ['', 'primary', 'danger'], value: 'primary'}, {name: 'disabled', type: 'bool', value: false}]"><twig:Button>Save</twig:Button></twig:Playground>
+        <twig:Playground id="missing" title="A page that is gone" action="media/gone.html" :controls="[{name: 'disabled', type: 'bool', value: true}]"><twig:Button>Stay</twig:Button></twig:Playground>
+    </section>
+    <section id="utilities" class="isStack">
+        <div id="truncated" class="isTruncate isNarrow"><p>A long text that is cut after two lines, however many words the page was given to say about it, so that every card of a list keeps the same height; the words go on and on, well past the width of the widest screen this suite ever opens, line after line, until nothing is left to add but <a href="#main">its last link</a>.</p></div>
+        <div id="billboard" class="isBillboard"><p>A line as wide as its box</p></div>
+        <div class="isMasonry"><p>One</p><p>Two</p></div>
+        <div id="attention" class="isAttention">Look here</div>
+        <div id="enter" class="isEnter">Just in</div>
+        <a id="lift" class="isLift" href="#main">Raised</a>
+    </section>
+    {#- What the base dresses without a class, and what the recipes keep of their own over it. -#}
+    <section id="semantic" class="isStack">
+        <article id="bare-article"><h2>A card</h2><p>Dressed by its element.</p></article>
+        <article id="page-article"><h1>A page</h1><p>Whole in its article, without a frame.</p></article>
+        <twig:Card id="titled-card"><twig:Card:Header><twig:Card:Title :level="1">A title of the first level</twig:Card:Title></twig:Card:Header><twig:Card:Content><p>Still a card.</p></twig:Card:Content></twig:Card>
+        <output id="bare-output">42</output>
+        <div id="bare-group" role="group" aria-label="Answers"><button type="button">Yes</button><button type="button">No</button></div>
+        <div id="busy-region"><button id="busy-region-button" type="button">Filter</button></div>
+        <twig:ButtonGroup id="soldered"><twig:Button>One</twig:Button><twig:Button>Two</twig:Button><twig:ButtonGroup:Separator /><twig:Button>Three</twig:Button></twig:ButtonGroup>
+        <twig:Separator id="upright" orientation="vertical" />
+        <twig:AspectRatio id="contained-ratio" ratio="1" class="demoRatio"><twig:Image :src="wide|replace({COLOUR: 'teal'})" alt="A band whole in its box" :width="400" :height="200" fit="contain" /></twig:AspectRatio>
+        <twig:AspectRatio id="covered-ratio" ratio="1" class="demoRatio"><twig:Image :src="wide|replace({COLOUR: 'teal'})" alt="A band covering its box" :width="400" :height="200" /></twig:AspectRatio>
+        <twig:BeforeAfter id="contained-cut" label="Cut of the contained"><twig:block name="after"><twig:Image :src="square|replace({COLOUR: 'teal'})" alt="After" :width="400" :height="400" fit="contain" /></twig:block><twig:block name="before"><twig:Image :src="square|replace({COLOUR: 'navy'})" alt="Before" :width="400" :height="400" fit="contain" /></twig:block></twig:BeforeAfter>
+        <div class="isProse"><twig:Image id="prose-token" :src="square|replace({COLOUR: 'maroon'})" alt="A pawn in a text" :width="96" :height="96" frame="token" /><twig:Image id="prose-plain" :src="square|replace({COLOUR: 'olive'})" alt="A square in a text" :width="96" :height="96" /></div>
+        <twig:Table id="rows"><twig:Table:Body><twig:Table:Row><twig:Table:Head scope="row">Row</twig:Table:Head><twig:Table:Cell>1<table id="nested-table"><tbody><tr><td>Nested</td></tr></tbody></table></twig:Table:Cell></twig:Table:Row></twig:Table:Body></twig:Table>
     </section>
 </main>
 </body>

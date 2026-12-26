@@ -53,22 +53,22 @@
 {%- set _fields = _fields|merge([{key: 'password', name: passwordField, label: passwordLabel, type: 'password', autocomplete: 'new-password'}]) -%}
 {%- if confirmLabel is not null -%}{%- set _fields = _fields|merge([{key: 'confirm', name: confirmField, label: confirmLabel, type: 'password', autocomplete: 'new-password'}]) -%}{%- endif -%}
 <section data-slot="signup-form" aria-labelledby="{{ id }}-title"{{ attributes.defaults({class: 'isCard isSignupForm'}) }}>
-    <header class="isCardHeader">
-        <h2 id="{{ id }}-title" class="isCardTitle">{{ title }}</h2>
-        {%- if description is not null %}<p class="isCardDescription">{{ description }}</p>{% endif %}
+    <header data-slot="card-header">
+        <h2 id="{{ id }}-title" data-slot="card-title">{{ title }}</h2>
+        {%- if description is not null %}<p data-slot="card-description">{{ description }}</p>{% endif %}
     </header>
-    <form method="post" action="{{ action }}" class="isCardBody isStack">
+    <form method="post" action="{{ action }}" data-slot="card-content" class="isStack">
         {%- for _field in _fields -%}
         {%- set _id = id ~ '-' ~ _field.key -%}
         {%- set _errors = errors[_field.name] ?? [] -%}
         {%- set _password = _field.type is same as('password') -%}
         {%- set _hint = _field.key is same as('password') and passwordHint is not null -%}
         {%- set _described = (_hint ? [_id ~ '-hint'] : [])|merge(_errors is empty ? [] : [_id ~ '-error']) -%}
-        <div class="isField{{ _errors is empty ? '' : ' isDanger' }}">
+        <div data-slot="field"{% if _errors is not empty %} class="isDanger"{% endif %}>
             <label for="{{ _id }}">{{ _field.label }}</label>
             <input id="{{ _id }}" type="{{ _field.type }}" name="{{ _field.name }}" autocomplete="{{ _field.autocomplete }}" required{% if _password %} minlength="{{ passwordMinLength }}"{% else %} value="{{ values[_field.name] ?? '' }}"{% endif %}{% if _described is not empty %} aria-describedby="{{ _described|join(' ') }}"{% endif %}{% if _errors is not empty %} aria-invalid="true"{% endif %}>
-            {%- if _hint %}<p id="{{ _id }}-hint" class="isFieldDescription">{{ passwordHint }}</p>{% endif %}
-            {%- if _errors is not empty %}<ul id="{{ _id }}-error" class="isFieldError">{% for _error in _errors %}<li>{{ _error }}</li>{% endfor %}</ul>{% endif %}
+            {%- if _hint %}<p id="{{ _id }}-hint" data-slot="field-description">{{ passwordHint }}</p>{% endif %}
+            {%- if _errors is not empty %}<ul id="{{ _id }}-error" data-slot="field-error">{% for _error in _errors %}<li>{{ _error }}</li>{% endfor %}</ul>{% endif %}
         </div>
         {%- endfor -%}
         {%- if csrfToken is not null %}<input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">{% endif %}
@@ -77,6 +77,6 @@
         <button type="submit" class="isPrimary">{{ submitLabel }}</button>
     </form>
     {%- if loginHref is not null and loginLabel is not null %}
-    <footer class="isCardFooter"><a href="{{ loginHref }}">{{ loginLabel }}</a></footer>
+    <footer data-slot="card-footer"><a href="{{ loginHref }}">{{ loginLabel }}</a></footer>
     {%- endif %}
 </section>

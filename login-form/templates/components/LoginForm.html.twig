@@ -1,6 +1,6 @@
 {#-
  # A sign-in form in a card, for the form login of Symfony Security: the user name and the password under the field
- # names the firewall reads, the last user name written back, the error of the last attempt announced, the CSRF token
+ # names the firewall reads, the last user name written back, the error of the last attempt, which both fields name, the CSRF token
  # when one is given, and the links to a forgotten password and to a sign-up. Plain form elements, dressed by phil-ux;
  # every word comes from a prop.
  #}
@@ -51,12 +51,12 @@
 {%- set _email = usernameType is same as('email') -%}
 {%- set _error = error is same as('') ? null : error -%}
 <section data-slot="login-form" aria-labelledby="{{ id }}-title"{{ attributes.defaults({class: 'isCard isLoginForm'}) }}>
-    <header class="isCardHeader">
-        <h2 id="{{ id }}-title" class="isCardTitle">{{ title }}</h2>
-        {%- if description is not null %}<p class="isCardDescription">{{ description }}</p>{% endif %}
+    <header data-slot="card-header">
+        <h2 id="{{ id }}-title" data-slot="card-title">{{ title }}</h2>
+        {%- if description is not null %}<p data-slot="card-description">{{ description }}</p>{% endif %}
     </header>
-    <form method="post" action="{{ action }}" class="isCardBody isStack">
-        {%- if _error is not null %}<p id="{{ id }}-error" role="alert" class="isAlert isDanger">{{ _error }}</p>{% endif %}
+    <form method="post" action="{{ action }}" data-slot="card-content" class="isStack">
+        {%- if _error is not null %}<p id="{{ id }}-error" data-slot="alert" class="isDanger">{{ _error }}</p>{% endif %}
         <label for="{{ id }}-username">{{ usernameLabel }}</label>
         <input id="{{ id }}-username" type="{{ _email ? 'email' : 'text' }}" name="{{ usernameField }}" value="{{ lastUsername }}" autocomplete="{{ _email ? 'email' : 'username' }}" required{% if autofocus and lastUsername is same as('') %} autofocus{% endif %}{% if _error is not null %} aria-invalid="true" aria-describedby="{{ id }}-error"{% endif %}>
         <label for="{{ id }}-password">{{ passwordLabel }}</label>
@@ -69,6 +69,6 @@
         <button type="submit" class="isPrimary">{{ submitLabel }}</button>
     </form>
     {%- if signupHref is not null and signupLabel is not null %}
-    <footer class="isCardFooter"><a href="{{ signupHref }}">{{ signupLabel }}</a></footer>
+    <footer data-slot="card-footer"><a href="{{ signupHref }}">{{ signupLabel }}</a></footer>
     {%- endif %}
 </section>

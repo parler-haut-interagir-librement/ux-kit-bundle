@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b5e679ddec7074783f25fb50b9dbf4ee7c65640d160e853c349aebd70698a7d3 -->
+<!-- phil-dev source-sha256=917039cca34c25e32508d6b37e18509301a5a11230c997aa9fd5866f8dca70f7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,128 @@
 Tous les changements notables de `phil/ux-kit-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.11.0-alpha - 2026-12-26
+
+### Modifié
+
+- **Rupture.** Les fonctions et les constantes qu'un contrôleur du kit exportait sont dans le noyau à côté de lui :
+  `moved` dans `tabs_core.js`, `iso`, `parse` et `weeks` dans `date_picker_core.js`, `hiddenAfter` dans
+  `sticky_header_core.js`, et ainsi de suite ; `stored()` de `ThemeSwitcher` prend une fonction qui donne le stockage,
+  puis la clé. La copie d'une recette prend ensemble son contrôleur et son noyau. Rien ne change dans la page.
+- **Rupture.** Les mots d'`Image`, de `Picture`, de `Lightbox`, de `Gallery`, de `Video`, de `Carousel`, de
+  `ReactionPicker`, de `Podium`, de `ScratchCard`, d'`AnimatedHeadline`, de `Celebration` et de `SeasonalDecor` viennent
+  aussi des catalogues `phil_ux_kit` : plus aucune recette n'écrit d'anglais dans une page en français. Leurs props,
+  `closeLabel`, `descriptionLabel`, `slideLabel`, `counter` et les autres, valent `null` par défaut ; les mots anglais ne
+  changent pas. La création d'une image est dite dans la langue de la page (`Créé à l’aide de l’IA générative`), comme ce
+  qu'un carrousel et ses diapositives sont annoncés être, et le nom d'un `Carousel:Item` hors d'un `Carousel`. Le
+  contrôleur d'`AnimatedHeadline` ne tient plus de texte anglais : un gabarit à soi lui donne `pauseLabel` et
+  `playLabel`. Ces recettes exigent `symfony/translation`, le bundle enregistré et `symfony/ux-twig-component` `^3.9` ;
+  celles qui ont un contrôleur, `symfony/stimulus-bundle` `^3.9` ; `Image`, `phil/ux-kit-bundle` `^0.11`, dont les
+  catalogues tiennent ses mots.
+
+- Les diapositives de `Carousel` défilent dans un groupe qui porte son nom et prend le focus, ce que la région ne fait
+  plus : les flèches le font défiler même sans le contrôleur (WCAG 2.1.1). Une copie de la recette prend `Carousel` et
+  `Carousel:Content` ensemble.
+- **Rupture.** `RelativeTime` écrit le moment en entier par ICU, dans la langue de la page : `dateStyle`, `timeStyle` et
+  `timezone` remplacent `format`, qui écrivait `Y-m-d H:i`. Elle n'écrit plus ni classe ni `title` : une fois le temps
+  écoulé écrit, la date le suit en texte caché. Le contrôleur lit le `lang` le plus proche et prend ses mots du noyau
+  `relative_time_core.js`. La recette exige `twig/intl-extra`.
+- **Rupture.** `Dialog`, `Sheet` et `Lightbox` ne se ferment plus au clic en dehors, qui pouvait perdre ce qu'ils
+  contiennent : `closedby="closerequest"` par défaut, et `closedby="any"` avec `isLightDismiss`.
+- **Rupture.** `Field:Error` et l'erreur de `LoginForm` ne prennent plus `role="alert"` : une erreur rendue avec la page
+  se lit par son contrôle, qui la nomme ; une page qui en écrit une plus tard lui donne le rôle.
+- **Rupture.** `Popover`, `DropdownMenu` et son sous-menu, `Tooltip` et `DatePicker` sont placés par la seule feuille de
+  style, par le CSS d'ancrage, contre le bouton qui les a ouverts : les contrôleurs ne calculent plus de place, et
+  `placement()`, `sideClasses()`, `data-placed` et les écouteurs de `scroll` et de `resize` disparaissent. `side` et
+  `align` deviennent des classes, `isTop`, `isStart`, `isAlignedEnd`…, qui exigent `phil/ux-css` `^0.9` : une copie d'une
+  recette prend ensemble ses gabarits, ses contrôleurs et la feuille de style. Un panneau qu'aucun côté de l'écran ne
+  contient, et tous ceux d'un navigateur sans ancres, se pose au bas de l'écran.
+- **Rupture.** `side="left"` et `side="right"` de `Popover`, de `DropdownMenu` et de `Tooltip` sont le début et la fin du
+  sens de lecture, comme pour `Sheet` : de droite à gauche, `left` est à droite.
+- **Rupture.** `Tooltip` n'a plus de cible `content` ni `arrow`, plus de valeur `contentSelector` ni `arrowSelector`, et
+  sa flèche plus d'identifiant.
+- Chaque recette exige `symfony/ux-twig-component` et `symfony/stimulus-bundle` en `^3.9`, et le kit `phil/ux-css` en
+  `^0.9` : `^0.6.3` écartait toutes les versions depuis la 0.7. Le bundle exige l'extension `intl` de PHP.
+- **Rupture.** Les recettes n'écrivent plus de classe pour ce que la feuille de style lit de l'élément ou du
+  `data-slot` : `Image`, `Table`, `Collapsible`, un `Separator` horizontal, une `Card` de taille normale et les parties
+  de `Card`, `Dialog`, `AlertDialog`, `Sheet`, `LoginForm` et `SignupForm` perdent les leurs, dont le journal de
+  `phil/ux-css` donne les noms et ce qui les remplace. Une page stylée par l'une d'elles lit plutôt l'élément ou le
+  `data-slot`. Une copie de recette installée plus tôt garde son apparence avec `phil/ux-css` 0.9 : ses éléments et ses
+  `data-slot` sont les mêmes. `LoginForm` et `SignupForm` sont à réinstaller : leurs parties n'avaient pas de
+  `data-slot`.
+- **Rupture.** Les recettes n'écrivent plus de classe pour un composant ou une partie que son `data-slot` nomme déjà :
+  les [notes de mise à niveau](https://github.com/ph-il/ux-css/blob/main/UPGRADE.fr.md) de `phil/ux-css` les listent,
+  composant par composant. Les tonalités, les tailles, les apparences, les côtés et les états restent des classes, et
+  les `data-slot` ne changent pas. Les recettes et `phil/ux-css` 0.9 vont ensemble : installez de nouveau les copies,
+  les gabarits, les contrôleurs et les cœurs d'une recette d'un coup.
+- **Rupture.** Le contrôleur de `DatePicker` donne aux cellules qu'il crée le `data-slot` `date-picker-day` et
+  `date-picker-weekday`, et celui de `FileInput` donne à chaque fichier de sa liste `file-input-item` : les attributs
+  `data-date-picker-day-class`, `data-date-picker-weekday-class` et `data-file-input-item-class` disparaissent.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
+
+### Ajouté
+
+- Un noyau en JavaScript pur pour chaque recette à comportement, sans Stimulus ni dépendance, qui reçoit en arguments ce
+  qu'il lui faut : ce que fait une touche, où va le focus, ce qui est gardé des fichiers donnés. Le contrôleur le branche
+  sur la page ; un autre framework ou un composant web peut prendre le noyau seul.
+- `assets/listbox_core.js` et `assets/toolbar_core.js` : les touches et les déplacements d'une liste à choix simple et
+  d'une barre d'outils, pour un éditeur, en attendant leurs recettes.
+- `phil_ux_kit()`, le nom d'un composant du kit pour les gabarits d'un bundle, dans le sous-dossier de la configuration
+  `ux_toolkit` ou de `phil_ux_kit.components.subdirectory` ; une seule fonction à la place de la copie que tenait chaque
+  bundle.
+- Un bundle déclare les recettes qu'appellent ses gabarits sous `extra.phil-ux-kit.recipes` de son `composer.json`. À la
+  construction du conteneur, un avertissement donne celles que l'application n'a pas installées, les paquets qui les
+  appellent et les commandes `ux:install` à copier ; `phil_ux_kit.recipes.check` le coupe.
+- `@PhilUxKit/layout.html.twig`, la page qu'étendent les gabarits d'un bundle : la feuille de style, le lien vers le
+  contenu et `main`, dans la langue de la requête, sans style à elle.
+- La recette `Link` : `isExternal` et `isWanted` disent en mots cachés qu'un lien ouvre une nouvelle fenêtre ou que sa
+  page est encore à créer ; `isInline` à faux pour un lien seul.
+- La recette `Highlight`, le filtre `highlight_terms` et le noyau `highlight_core.js` : les mots cherchés dans des
+  éléments `mark`, quels que soient leur casse, leurs accents et leurs ligatures.
+- Les filtres `signed`, `value_change`, `number_compact`, `bytes` et `duration_long`, écrits par ICU.
+- Le `component.json` de chaque recette : ses props, ses variantes, son contrôleur, ses messages, son accessibilité, ses
+  états, ses cas limites, ses tests et ses défauts connus, vérifié contre ses gabarits.
+- La cible de navigateurs des recettes, Baseline « newly available », dans le guide d'installation.
+- axe-core audite chaque recette dans les tests navigateur, et de nouveau le contraste de chaque texte sous le pointeur,
+  enfoncé et au focus ; la suite vérifie aussi les états en couleurs forcées. L'apparence suit `phil/ux-css` 0.9.
+- La recette `Playground` : un exemple dont le lecteur change les propriétés, que le serveur rend de nouveau à chaque
+  choix, par un bouton sans script.
+- Le `component.json` d'une recette dit `"required": true` pour une propriété sans valeur par défaut.
+- La recette `Preview`, pour les pages qui montrent des composants : une scène, claire ou sombre à part de la page, et son
+  code à copier ; avec `src`, une page du site dans un cadre redimensionné par trois boutons, au clavier ou par
+  glissement. Le noyau `preview_core.js` ne sait rien du cadre, pour un autre séparateur.
+- `ThemeSwitcher` avec `isScoped` : le schéma d'une partie de la page, clair ou sombre, sur l'élément dont l'identifiant
+  est `scope`, sans rien garder dans le navigateur.
+- [La vitrine](doc/fr/showcase.md) : les pages des recettes, éteintes par défaut, leurs routes importées par
+  l'application. Chaque recette a son exemple rendu, ses variantes, son bac à sable, ses props et ses fichiers, lus
+  dans son README et ses manifestes ; la section `showcase` d'un `component.json` dit ce que la page ne peut pas
+  deviner.
+- La prop `lang` de `Preview` et de `Playground`, la langue de la scène, et le bloc `body` de
+  `@PhilUxKit/layout.html.twig`, tout le contenu de `body`.
+- [Défauts à ne pas reprendre](doc/fr/pitfalls.md), ce que les kits de composants ratent souvent et les règles de
+  celui-ci ; un test écarte `innerHTML` et ses semblables de chaque script du kit.
+
+### Retiré
+
+- **Rupture.** La recette `FloatingLabel` : l'étiquette d'un champ reste au-dessus de lui.
+- **Rupture.** La recette `ChartJs`, qui amenait le script d'un tiers : `Chart` et `Sparkline` dessinent sans lui, et
+  `phil/svg-chart` au serveur.
+
+### Corrigé
+
+- `DatePicker` prend un jour que le calendrier n'a pas, comme `2026-02-30`, pour aucune date, au lieu du 2 mars.
+- `BrowserTestCase::open()` montre une page qui bouge, quoi que la machine ou Panther dise de `prefers-reduced-motion` :
+  lancée sans `PANTHER_NO_REDUCED_MOTION`, une suite échouait sur tout ce qu'elle voulait voir bouger. Un test qui veut
+  le mouvement réduit le demande par `emulate()`, nouvelle dans la classe comme `command()`, qu'une suite n'écrit plus
+  elle-même : une méthode privée de l'un de ces noms, dans une classe qui l'étend, est à retirer.
+- `RelativeTime` qui dépasse sa `limit` pendant que la page est ouverte remontre la date ; elle gardait le dernier temps
+  écoulé.
+- Les jours d'`ActivityCalendar` ne répètent plus leur étiquette dans un `title`.
+- Les exemples d'`AlertDialog` nomment une variante que `Button` a, `danger` : ils échouaient avec `destructive`.
+- Deux `Tabs` aux mêmes valeurs dans une page ne partagent plus les identifiants de leurs onglets et de leurs panneaux,
+  une fois que chacun a son `id`.
+- Un `Tooltip` et un sous-menu ouvert suivent ce qui les a ouverts pendant que la page défile ; ils restaient où il était.
 
 ## 0.10.0-alpha - 2026-12-22
 

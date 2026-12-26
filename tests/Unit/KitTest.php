@@ -21,10 +21,10 @@ final class KitTest extends TestCase
     private const string KIT = __DIR__.'/../..';
 
     /**
-     * The directories of the package that are not recipes; `translations/` holds the phil_ux_kit catalogs, which the
-     * bundle gives the application.
+     * The directories of the package that are not recipes; `config/` holds the routes of the showcase, `templates/` its
+     * pages and the one the bundles extend, and `translations/` the phil_ux_kit catalogs, both given by the bundle.
      */
-    private const array PACKAGE_DIRECTORIES = ['doc', 'src', 'tests', 'translations'];
+    private const array PACKAGE_DIRECTORIES = ['assets', 'config', 'doc', 'src', 'templates', 'tests', 'translations'];
 
     /**
      * The directories of the package the archive leaves out; `src/` stays, for Composer to install the browser test
@@ -41,6 +41,11 @@ final class KitTest extends TestCase
      * The recipes naming a controller of a bundle, which the Toolkit does not install and so does not rewrite.
      */
     private const array RECIPES_NAMING_A_CONTROLLER_OF_A_BUNDLE = ['reaction-picker'];
+
+    /**
+     * The one script that parses HTML, with `DOMParser`: a page of the same origin, whose template escaped every choice.
+     */
+    private const string READING_A_PAGE_OF_THE_SITE = 'playground_controller.js';
 
     private const array RECIPES = [
         'accordion' => ['component', 'Accordion'],
@@ -61,7 +66,6 @@ final class KitTest extends TestCase
         'carousel' => ['component', 'Carousel'],
         'celebration' => ['component', 'Celebration'],
         'chart' => ['component', 'Chart'],
-        'chart-js' => ['component', 'ChartJs'],
         'checkbox' => ['component', 'Checkbox'],
         'collapsible' => ['component', 'Collapsible'],
         'color-picker' => ['component', 'ColorPicker'],
@@ -75,9 +79,9 @@ final class KitTest extends TestCase
         'field' => ['component', 'Field'],
         'figure' => ['component', 'Figure'],
         'file-input' => ['component', 'FileInput'],
-        'floating-label' => ['component', 'FloatingLabel'],
         'gallery' => ['component', 'Gallery'],
         'hero' => ['component', 'Hero'],
+        'highlight' => ['component', 'Highlight'],
         'hotspots' => ['component', 'Hotspots'],
         'illustration' => ['component', 'Illustration'],
         'image' => ['component', 'Image'],
@@ -86,12 +90,15 @@ final class KitTest extends TestCase
         'kbd' => ['component', 'Kbd'],
         'label' => ['component', 'Label'],
         'lightbox' => ['component', 'Lightbox'],
+        'link' => ['component', 'Link'],
         'login-form' => ['block', 'LoginForm'],
         'logo' => ['component', 'Logo'],
         'number-input' => ['component', 'NumberInput'],
         'pagination' => ['component', 'Pagination'],
+        'playground' => ['component', 'Playground'],
         'podium' => ['component', 'Podium'],
         'popover' => ['component', 'Popover'],
+        'preview' => ['component', 'Preview'],
         'progress' => ['component', 'Progress'],
         'progress-ring' => ['component', 'ProgressRing'],
         'qr-code' => ['component', 'QrCode'],
@@ -157,7 +164,8 @@ final class KitTest extends TestCase
             self::assertStringContainsString('/'.$directory.' export-ignore', $attributes);
         }
 
-        self::assertStringNotContainsString('/src export-ignore', $attributes);
+        // The showcase reads the recipes, the routes and the pages where the package is installed.
+        self::assertDoesNotMatchRegularExpression('#/(?:config|src|templates|[*]|README[.*\w]*|component\.json) export-ignore#', $attributes);
         self::assertStringNotContainsString('/tests export-ignore', $attributes);
         $tests = glob(self::KIT.'/src/Test/*');
         self::assertIsArray($tests);
@@ -317,6 +325,25 @@ final class KitTest extends TestCase
         return $json;
     }
 
+    /**
+     * A text a script received must stay a text: see doc/pitfalls.md.
+     */
+    public function testNoScriptWritesHtml(): void
+    {
+        $scripts = [...(array) glob(self::KIT.'/*/assets/controllers/*.js'), ...(array) glob(self::KIT.'/assets/*.js')];
+        self::assertGreaterThan(50, \count($scripts));
+
+        foreach ($scripts as $script) {
+            if (self::READING_A_PAGE_OF_THE_SITE === basename((string) $script)) {
+                continue;
+            }
+
+            $code = (string) preg_replace(['#/\*.*?\*/#s', '#(?<!:)//.*$#m'], '', (string) file_get_contents((string) $script));
+
+            self::assertDoesNotMatchRegularExpression('/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write|createContextualFragment|setHTML|setHTMLUnsafe|srcdoc|DOMParser)\b/', $code, (string) $script);
+        }
+    }
+
     public function testEveryClassATemplateWritesIsOneOfTheStylesheet(): void
     {
         $sheet = self::KIT.'/../ux-css/dist/phil-ux.css';
@@ -331,7 +358,8 @@ final class KitTest extends TestCase
         self::assertNotSame([], $templates);
 
         foreach ($templates as $template) {
-            $source = (string) preg_replace('/\{#.*?#\}/s', '', (string) file_get_contents($template));
+            // Nor is a prop given to another component, `:isScoped="true"`, a class.
+            $source = (string) preg_replace(['/\{#.*?#\}/s', '/\s:(?:is|has)[A-Z][A-Za-z]+(?==")/'], '', (string) file_get_contents($template));
             preg_match_all('/\\b(?:is|has)[A-Z][A-Za-z]+\\b/', $source, $classes);
             // A boolean prop named as a variant, `isLocal` of Time, is a variable of the template: it is a class only
             // where the template writes it as one, in a string of Twig or a class attribute.

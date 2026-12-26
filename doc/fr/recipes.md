@@ -1,8 +1,10 @@
-<!-- phil-dev source-sha256=26935bf92263081a3d2ccbdb269aa63c3cd4b6dfc09bde6869a6ec2373a5d6ff -->
+<!-- phil-dev source-sha256=db4785b1cb6a91f06c32ac063a9e6b1f6cbca0bd81a7f96f750d21619c611d1b -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
-composant prend aussi d'autres attributs, écrits sur son élément racine, une `class` s'ajoutant à la sienne.
+composant prend aussi d'autres attributs, écrits sur son élément racine, une `class` s'ajoutant à la sienne. Le
+`component.json` à côté de chaque README donne le reste : variantes, accessibilité, états, cas limites, tests et défauts
+connus.
 
 ## Logo
 
@@ -27,7 +29,7 @@ composant prend aussi d'autres attributs, écrits sur son élément racine, une 
 | `width`, `height` | `null` | La taille de l'image, pour réserver sa place |
 | `loading` | `eager` | `eager` au-dessus de la ligne de flottaison, `lazy` en dessous |
 
-L'`img` porte `isImage`, sous la hauteur d'`isLogo` ; une URL refusée est laissée de côté comme dans `Picture`.
+L'`img` prend la hauteur d'`isLogo` ; une URL refusée est laissée de côté comme dans `Picture`.
 
 ## AnimatedHeadline
 
@@ -44,8 +46,8 @@ L'`img` porte `isImage`, sous la hauteur d'`isLogo` ; une URL refusée est laiss
 | `pause` | `2500` | Les millisecondes pendant lesquelles un mot se repose |
 | `duration` | `600` | Les millisecondes que prend le découpage pour se fermer, autant pour s'ouvrir |
 | `loop` | `false` | Si plusieurs mots tournent en boucle, avec un bouton de pause et de lecture, au lieu d'être joués une fois |
-| `pauseLabel` | `Pause animation` | Le texte du bouton pendant que les mots tournent |
-| `playLabel` | `Play animation` | Le texte du bouton une fois en pause |
+| `pauseLabel` | `null` | Le texte du bouton pendant que les mots tournent ; `animated_headline.pause` quand il est nul |
+| `playLabel` | `null` | Le texte du bouton une fois en pause ; `animated_headline.play` quand il est nul |
 
 Avec `loop` et plus d'un mot, le titre contient, après les mots, un `<button type="button">` de classe
 `isRevealToggle`, `hidden` jusqu'à ce que le contrôleur l'affiche, et n'est nommé par `aria-labelledby` que par sa
@@ -99,7 +101,7 @@ La recette `image` contient deux composants, sous les noms de props de Symfony U
 `image_origin()` et `image_check()` du bundle de `phil/ux-kit-bundle` et `preload()` de Symfony WebLink, et demande les
 deux paquets et le StimulusBundle.
 
-`<twig:Image>` : une `img` de classe `isImage`, dans une `figure` avec sa `caption`, son crédit, sa licence, sa création
+`<twig:Image>` : une `img` dans une `figure` avec sa `caption`, son crédit, sa licence, sa création
 et sa description.
 
 | Prop | Par défaut | |
@@ -119,15 +121,15 @@ et sa description.
 | `decoding` | `null` | `async`, `sync` ou `auto`, qui l'emporte sur `priority` ; `async` quand il est nul sans `priority` |
 | `caption` | `null` | Une `figcaption`, échappée : l'image est alors dans une `figure`, décorative ou non |
 | `captionPosition` | `'below'` | `below`, sous l'image, ou `overlay`, sur son pied, sur un voile assez sombre pour un texte clair, la `figure` de classe `hasOverlayCaption` |
-| `credit` | `null` | Qui a fait l'image, tel que le site l'écrit, dans un `small` de classe `isCredit` sous la légende |
-| `license`, `licenseHref` | `null` | Le nom de la licence, dans un `small` de classe `isLicense`, lié à son adresse avec `rel="license"` |
-| `creation` | `null` | Un code du vocabulaire IPTC Digital Source Type, ou une énumération dont la valeur en est un, dit dans un `small` de classe `isCreation` |
-| `creationLabel` | `null` | Les mots qui disent la création ; le nom que le vocabulaire donne au code quand il est nul |
+| `credit` | `null` | Qui a fait l'image, tel que le site l'écrit, dans un `small` sous la légende |
+| `license`, `licenseHref` | `null` | Le nom de la licence, dans un `small`, lié à son adresse avec `rel="license"` |
+| `creation` | `null` | Un code du vocabulaire IPTC Digital Source Type, ou une énumération dont la valeur en est un, dit dans un `small` marqué `data-digital-source-type` |
+| `creationLabel` | `null` | Les mots qui disent la création ; `image.creation.` et le code quand il est nul, le nom du vocabulaire |
 | `deferred` | `false` | Une image loin sous la ligne de flottaison, demandée après les autres : `fetchpriority="low"` ; `priority` l'emporte |
 | `placeholder` | `null` | La couleur de sa boîte pendant le chargement, une teinte discrète des jetons : `neutral`, `brand`, `red`, `green`, `amber`, `blue`, `violet` (`hasPlaceholderBlue`…), ou `custom`, lue dans `--phil-image-placeholder` (`hasPlaceholder`) |
 | `preview` | `null` | Une toute petite version de l'image, en ligne en base 64 (PNG, JPEG, GIF, WebP ou AVIF), peinte floue derrière elle pendant son chargement par le contrôleur `image-preview` (`hasPreview`) ; toute autre valeur laissée de côté |
-| `description` | `null` | Une description longue, échappée, dans un `details` de classe `isDescription` après l'image, dont le texte décrit l'image par `aria-describedby` |
-| `descriptionLabel` | `'Description'` | Les mots du `summary` de la description |
+| `description` | `null` | Une description longue, échappée, dans un `details` après l'image, dont le texte décrit l'image par `aria-describedby` |
+| `descriptionLabel` | `null` | Les mots du `summary` de la description ; `image.description` quand il est nul |
 | `frame` | `null` | Un cadre des jetons, des mots séparés par des espaces : `rounded` (`hasRounded`), `framed` (`hasFramed`), `raised` (`hasRaised`), ou `token` (`hasToken`), un disque carré dans un anneau pour un pion ou un avatar ; un mot inconnu laissé de côté |
 | `pixelated` | `false` | Du pixel art, agrandi sans flouter ses pixels (`hasPixelated`) |
 | `transition` | `null` | Son nom dans une transition de vue, un identifiant CSS unique dans la page, écrit dans `data-transition` avec `hasTransition`, que phil-ux lit dans `view-transition-name` ; toute autre valeur, `none`, `auto` ou `match-element` laissée de côté |
@@ -153,14 +155,13 @@ transition de vue sont des classes de phil-ux sur l'`img` (`hasLayoutFixed`, `ha
 `hasTransition`), jamais un style en ligne : la recette fonctionne sous une politique de sécurité du contenu stricte,
 que la suite navigateur applique.
 
-Les autres attributs vont à l'`img`, pas à une racine, et seulement `id`, `class` (ajoutée à `isImage`), `title`,
-`crossorigin`, `referrerpolicy`, `itemprop`, `draggable`, `data-*` et `aria-*`, écrits avec `html_attr()` de
+Les autres attributs vont à l'`img`, pas à une racine, et seulement `id`, `class` (ajoutée à celles de la recette),
+`title`, `crossorigin`, `referrerpolicy`, `itemprop`, `draggable`, `data-*` et `aria-*`, écrits avec `html_attr()` de
 `twig/html-extra` ; une image décorative laisse aussi de côté `title` et `aria-*`, qui la nommeraient. Une valeur de
-`loading` ou de `decoding` hors de celles listées revient à la valeur par défaut. Une URL `javascript:`, `vbscript:`
-ou `data:` autre que `data:image/` est refusée, quelle que soit sa casse, après des espaces ou des caractères de
-contrôle, ou coupée par des tabulations et des sauts de ligne : un `src` refusé ne produit rien, un `srcset` refusé
-est laissé de côté en entier, comme une source qui contient une URL refusée, n'a aucune candidate ou a un autre type
-qu'`image/*`.
+`loading` ou de `decoding` hors de celles listées revient à la valeur par défaut. Une URL `javascript:`, `vbscript:` ou
+`data:` autre que `data:image/` est refusée, quelle que soit sa casse, après des espaces ou des caractères de contrôle,
+ou coupée par des tabulations et des sauts de ligne : un `src` refusé ne produit rien, un `srcset` refusé est laissé de
+côté en entier, comme une source qui contient une URL refusée, n'a aucune candidate ou a un autre type qu'`image/*`.
 
 Une adresse d'un autre hôte est refusée à moins que `phil_ux_kit.image.hosts` liste son hôte, lu par `phil/url` : un
 chemin relatif, un chemin `data:image/` et l'origine même de la page sont à la page. Une image d'un hôte listé est
@@ -200,12 +201,12 @@ dans son `li`, ou une `Lightbox` ; rien sans image.
 | `sizes` | `null` | La largeur d'une colonne, pour les candidates de largeurs |
 | `lightbox` | `false` | Si chaque image s'ouvre dans une `Lightbox` |
 | `id` | `null` | L'identifiant de la galerie, dont on tire ceux de ses visionneuses ; `gallery` quand il est nul |
-| `openLabel`, `closeLabel` | `null`, `'Close'` | Les mots des boutons de chaque visionneuse |
+| `openLabel`, `closeLabel` | `null` | Les mots des boutons de chaque visionneuse ; aucun pour le premier, `lightbox.close` pour le second quand il est nul |
 | `deferred` | `false` | Une longue galerie : ses figures hors de l'écran sautées par `content-visibility: auto` (`isDeferred`), chaque `li` dimensionné par ses `data-width` et `data-height`, ses images demandées en dernier |
 | `placeholder` | `null` | La couleur d'attente de chaque image, comme pour `Image` |
-| `descriptionLabel` | `'Description'` | Les mots du résumé de la `description` de chaque image |
+| `descriptionLabel` | `null` | Les mots du résumé de la `description` de chaque image ; `image.description` quand il est nul |
 | `layout` | `null` | `carousel` : une rangée qui défile et s'aimante, que le clavier atteint (`hasLayoutCarousel`, `tabindex="0"`), ses marqueurs et ses boutons dessinés par `::scroll-marker` et `::scroll-button()` là où le navigateur les a ; une grille sinon |
-| `previousLabel`, `nextLabel` | `'Previous'`, `'Next'` | Les noms des boutons d'un carrousel, portés par la liste dans `data-previous` et `data-next` ; chaque marqueur est nommé par le `data-marker` de son `li`, le texte de remplacement de son image ou son rang |
+| `previousLabel`, `nextLabel` | `null` | Les noms des boutons d'un carrousel, portés par la liste dans `data-previous` et `data-next`, `gallery.previous` et `gallery.next` quand ils sont nuls ; chaque marqueur est nommé par le `data-marker` de son `li`, le texte de remplacement de son image ou son rang |
 | `captionPosition` | `'below'` | Où se tient la légende de chaque image, comme pour `Image` ; une visionneuse garde la sienne sous sa vignette |
 | `frame`, `pixelated` | `null`, `false` | Le cadre et le pixel art de chaque image, comme pour `Image` ; dans une visionneuse, le cadre sur la vignette seule |
 
@@ -213,7 +214,7 @@ dans son `li`, ou une `Lightbox` ; rien sans image.
 
 `<twig:Lightbox>` : un `div` de classe `isLightbox`, contrôleur `lightbox`, qui contient la vignette dans un bouton de
 classe `isLightboxTrigger` qui ouvre, par `command="show-modal"` et `commandfor`, un `dialog` de classe
-`isLightboxDialog` avec `closedby="any"`, son image entière et son bouton de fermeture `isLightboxClose`.
+`isLightboxDialog` avec `closedby="closerequest"`, son image entière et son bouton de fermeture `isLightboxClose`.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -223,17 +224,19 @@ classe `isLightboxTrigger` qui ouvre, par `command="show-modal"` et `commandfor`
 | `full` | `null` | L'image du dialogue, `{src, width, height, srcset, sizes, sources}`, montrée entière, de `sizes` `100vw` à moins d'en avoir ; la vignette quand il est nul |
 | `caption`, `credit`, `license`, `licenseHref`, `creation`, `creationLabel` | `null` | Sous la vignette et sous l'image entière |
 | `openLabel` | `null` | Des mots lus après le texte de remplacement dans le bouton |
-| `closeLabel` | `'Close'` | Ce que les lecteurs d'écran lisent pour le bouton de fermeture |
+| `closeLabel` | `null` | Ce que les lecteurs d'écran lisent pour le bouton de fermeture ; `lightbox.close` quand il est nul |
+| `isLightDismiss` | `false` | Si un clic en dehors ferme aussi le dialogue |
 | `deferred`, `placeholder`, `preview` | `false`, `null`, `null` | Ceux de la vignette, comme pour `Image` |
-| `description`, `descriptionLabel` | `null`, `'Description'` | Une description longue après la vignette, hors de son bouton, qu'elle décrit |
+| `description`, `descriptionLabel` | `null` | Une description longue après la vignette, hors de son bouton, qu'elle décrit, et les mots de son `summary`, `image.description` quand il est nul |
 | `frame`, `transition` | `null` | Ceux de la vignette, comme pour `Image` ; l'image entière se montre nue |
 | `pixelated` | `false` | Du pixel art, la vignette et l'image entière |
 
 ## Hotspots
 
-`<twig:Hotspots>` : un `div` de classe `isHotspots` qui contient une `Picture` de la recette `image` et, par-dessus, un
-`ul` de classe `isHotspotsList` nommé par `label`, chaque point un `li` de classe `isHotspot` qui contient son lien ;
-dans une `figure` avec sa légende, son crédit et sa licence. Une image que la recette `image` refuse ne dessine rien.
+`<twig:Hotspots>` : un `div` de `data-slot` `hotspots` qui contient une `Picture` de la recette `image` et, par-dessus,
+un `ul` de `data-slot` `hotspots-list` nommé par `label`, chaque point un `li` de `data-slot` `hotspot` qui contient son
+lien ; dans une `figure` avec sa légende, son crédit et sa licence. Une image que la recette `image` refuse ne dessine
+rien.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -285,10 +288,10 @@ crédit, sa licence et sa création. Sans source restante, rien n'est dessiné.
 | `preload` | `'none'` | `none` ou `metadata` ; toute autre valeur vaut `none` |
 | `muted`, `loop` | `false` | Pour un court extrait muet |
 | `label` | `null` | Le nom de la vidéo, `aria-label`, quand aucune légende ne la nomme |
-| `fallbackLabel` | `'Download the video'` | Les mots du lien que montre un navigateur qui ne lit aucune vidéo |
+| `fallbackLabel` | `null` | Les mots du lien que montre un navigateur qui ne lit aucune vidéo ; `video.download` quand il est nul |
 | `caption`, `credit`, `license`, `licenseHref`, `creation`, `creationLabel` | `null` | Comme pour `Image` |
-| `transcript` | `null` | Un dévoilement de classe `isDescription` après la vidéo, qui la décrit par `aria-describedby` |
-| `transcriptLabel` | `'Transcript'` | Les mots de son résumé |
+| `transcript` | `null` | Un dévoilement après la vidéo, qui la décrit par `aria-describedby` |
+| `transcriptLabel` | `null` | Les mots de son résumé ; `video.transcript` quand il est nul |
 
 Aucune lecture automatique : un attribut `autoplay` est écarté. Ses adresses sont contrôlées comme celles d'une image,
 par `image_origin()`. `id` et `class` vont à la `video`.
@@ -337,9 +340,9 @@ ce que le contrôleur l'affiche ; chaque bouton fonctionne sans lui. Des `attrib
 |---|---|---|
 | `label` | requis | Le nom du dévoilement |
 | `groups` | requis | Les intertitres, `{label, options}`, chaque option `{label, emoji, image, imageAlt, attributes}`, les attributs écrits sur son bouton |
-| `searchLabel` | `Search reactions by name` | Le nom du champ de recherche |
-| `emptyLabel` | `No reaction has this name.` | Ce qui s'affiche quand la recherche ne trouve rien |
-| `resultsLabel` | `Reactions shown: {count}` | Ce que les lecteurs d'écran entendent après une recherche |
+| `searchLabel` | `null` | Le nom du champ de recherche ; `reaction_picker.search` quand il est nul |
+| `emptyLabel` | `null` | Ce qui s'affiche quand la recherche ne trouve rien ; `reaction_picker.empty` quand il est nul |
+| `resultsLabel` | `null` | Ce que les lecteurs d'écran entendent après une recherche ; `reaction_picker.results` quand il est nul |
 
 ## AutosaveStatus
 
@@ -412,7 +415,7 @@ L'erreur est une alerte active, que les deux champs nomment.
 ## SignupForm
 
 `<twig:SignupForm>` : une `section` de classe `isCard isSignupForm` : un nom facultatif, l'adresse courriel, le nouveau
-mot de passe et sa répétition facultative, chacun dans un `isField` avec ses erreurs, que le champ nomme par
+mot de passe et sa répétition facultative, chacun dans un `field` avec ses erreurs, que le champ nomme par
 `aria-describedby`. Les valeurs sont réécrites après une soumission refusée, jamais un mot de passe.
 
 | Prop | Par défaut | |
@@ -443,8 +446,8 @@ les classes de phil-ux. Les classes des tailles et des variantes : `secondary` e
 Les textes d'une recette sont des props ou des blocs. Une prop à `null` dont la ligne nomme un message, comme
 `dialog.close`, le prend dans les catalogues `phil_ux_kit` du bundle, en anglais et en français, dans la langue de la
 page ; l'application en remplace n'importe lequel dans son propre catalogue. Une telle recette exige le composant
-Translation et le bundle enregistré, sans lequel la clé s'écrirait à la place des mots. Les autres textes sont en
-anglais par défaut, à donner dans la langue de la page.
+Translation et le bundle enregistré, sans lequel la clé s'écrirait à la place des mots. La page donne
+les autres textes, dans sa langue.
 
 ## Badge
 
@@ -460,7 +463,8 @@ Un court libellé : une étiquette, un état, un compte.
 
 Aucun attribut `style` : la couleur est écrite dans `data-color`, que phil-ux lit par un `attr()` typé là où le
 navigateur en lit un, Chromium 133 et suivants ; ailleurs, la pastille garde la couleur de sa variante, et une classe du
-site qui pose `--phil-badge-color` fonctionne partout. Une politique de sécurité du contenu stricte la garde.
+site qui pose `--phil-badge-color` fonctionne partout. Une politique de sécurité du contenu stricte la garde. La couleur
+garde sa teinte, sa clarté déplacée autant qu'il le faut pour que son texte atteigne 4,5:1 dans le schéma de la page.
 
 ## Button
 
@@ -472,7 +476,7 @@ avec `as="a"`. Sa couleur vient du vocabulaire partagé : `primary`, l'apparence
 et `isNeutral`. `outline`, `ghost` et `link` sont des apparences, gardées dans `variant` jusqu'à ce qu'elles deviennent
 des props à elles. `destructive` devient `danger` et `default` devient `primary`, sans alias : une valeur inconnue fait
 échouer le rendu là où Twig est strict. Ni `data-variant` ni `data-size`. `loading` écrit `aria-busy="true"`, que
-phil-ux habille d'un indicateur de chargement ; le bouton reste actif. Son manifeste est `button/component.json`.
+phil-ux habille d'un indicateur de chargement ; le bouton reste actif.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -541,7 +545,7 @@ Composants : `<twig:Empty>`, `<twig:Empty:Content>`, `<twig:Empty:Description>`,
 ## Popover
 
 Un panneau ouvert par un bouton, sur l'API popover du HTML : il s'ouvre et se ferme, Échap et un clic à l'extérieur le
-ferment, sans JavaScript ; le contrôleur le place à côté de son bouton.
+ferment, sans JavaScript ; la feuille de style le place contre son bouton, qu'il suit pendant que la page défile.
 
 Composants : `<twig:Popover>`, `<twig:Popover:Content>`, `<twig:Popover:Trigger>`.
 
@@ -557,7 +561,7 @@ Composants : `<twig:Popover>`, `<twig:Popover:Content>`, `<twig:Popover:Trigger>
 
 | Prop | Par défaut | |
 |---|---|---|
-| `side` | `'bottom'` | Le côté du déclencheur où le contenu apparaît. |
+| `side` | `'bottom'` | Le côté du déclencheur où le contenu apparaît, `left` étant le début du sens de lecture. |
 | `align` | `'center'` | L'alignement du contenu le long de l'axe transversal. |
 
 Les éléments déclencheur et de fermeture prennent `popover_trigger_attrs` : `<twig:Button {{ ...popover_trigger_attrs
@@ -570,7 +574,7 @@ Le contrôleur `popover` :
 | Valeur | `open`, `name` | Comme les props |
 | Cible | `trigger`, `content` | Le bouton et le panneau |
 | Action | `toggle`, `close` | Ouvrir et fermer ; sur un invocateur, le navigateur le fait |
-| Action | `sync` | Suit l'événement `toggle` du panneau : état, placement, focus |
+| Action | `sync` | Suit l'événement `toggle` du panneau : état, focus |
 | Action | `handleGroupOpen`, `handleOutsideClick`, `handleEscape` | Le groupe de bulles ; un clic à l'extérieur et Échap là où l'API popover manque |
 
 ## QrCode
@@ -677,6 +681,7 @@ Composants : `<twig:Dialog>`, `<twig:Dialog:Close>`, `<twig:Dialog:Content>`, `<
 |---|---|---|
 | `showCloseButton` | `true` | S'il faut afficher le bouton de fermeture. |
 | `closeLabel` | `null` | Ce que lisent les lecteurs d'écran pour le bouton de fermeture ; `dialog.close` quand il est nul. |
+| `isLightDismiss` | `false` | Si un clic en dehors le ferme aussi ; pour celui qui ne contient rien à perdre. |
 
 Les éléments déclencheur et de fermeture prennent `dialog_close_attrs`, `dialog_trigger_attrs` : `<twig:Button {{
 ...dialog_close_attrs }}>`.
@@ -688,7 +693,7 @@ Le contrôleur `dialog` :
 | Valeur | `open` | Comme la prop |
 | Cible | `trigger`, `dialog` | Le bouton et l'élément |
 | Action | `open`, `close` | L'afficher et le fermer, en modal |
-| Action | `closeOnClickOutside`, `closed` | Un clic sur l'arrière-plan ; le déclencheur averti quand le navigateur l'a fermé |
+| Action | `closeOnClickOutside`, `closed` | Un clic sur l'arrière-plan, avec `isLightDismiss` ; le déclencheur averti quand le navigateur l'a fermé |
 
 ## Sheet
 
@@ -711,6 +716,7 @@ Composants : `<twig:Sheet>`, `<twig:Sheet:Close>`, `<twig:Sheet:Content>`, `<twi
 |---|---|---|
 | `showCloseButton` | `true` | S'il faut afficher le bouton de fermeture. |
 | `closeLabel` | `null` | Ce que lisent les lecteurs d'écran pour le bouton de fermeture ; `sheet.close` quand il est nul. |
+| `isLightDismiss` | `false` | Si un clic en dehors le ferme aussi ; pour celui qui ne contient rien à perdre. |
 
 Les éléments déclencheur et de fermeture prennent `sheet_close_attrs`, `sheet_trigger_attrs` : `<twig:Button {{
 ...sheet_close_attrs }}>`.
@@ -744,7 +750,7 @@ Composants : `<twig:Tooltip>`, `<twig:Tooltip:Content>`, `<twig:Tooltip:Trigger>
 
 | Prop | Par défaut | |
 |---|---|---|
-| `side` | `'top'` | Le côté préféré pour afficher l'infobulle. |
+| `side` | `'top'` | Le côté préféré pour afficher l'infobulle, `left` étant le début du sens de lecture. |
 | `sideOffset` | `0` | La distance en pixels au déclencheur. |
 
 Les éléments déclencheur et de fermeture prennent `tooltip_trigger_attrs` : `<twig:Button {{ ...tooltip_trigger_attrs
@@ -754,8 +760,8 @@ Le contrôleur `tooltip` :
 
 | Nature | Nom | |
 |---|---|---|
-| Valeur | `delayDuration`, `wrapperSelector`, `contentSelector`, `arrowSelector` | Le délai ; les éléments quand ils sont sortis du contrôleur |
-| Cible | `trigger`, `wrapper`, `content`, `arrow` | Ses parties |
+| Valeur | `delayDuration`, `wrapperSelector` | Le délai ; le conteneur quand il est sorti du contrôleur |
+| Cible | `trigger`, `wrapper` | Le contrôle et le popover qui contient l'infobulle |
 | Action | `show`, `hide` | Au survol et au focus, et sur l'infobulle elle-même |
 
 ## Pagination
@@ -767,7 +773,7 @@ Composants : `<twig:Pagination>`, `<twig:Pagination:Content>`, `<twig:Pagination
 
 Ses mots viennent des messages `pagination.*` du domaine `phil_ux_kit`, dans la langue de la page ; une prop laissée à
 `null` prend son message. `Pagination:Previous` et `Pagination:Next` sans `href`, ou avec un `href` nul ou vide, gardent
-leur place avec `role="link"` et `aria-disabled="true"`, hors du focus. Son manifeste est `pagination/component.json`.
+leur place avec `role="link"` et `aria-disabled="true"`, hors du focus.
 
 `<twig:Pagination>`
 
@@ -820,24 +826,26 @@ Composants : `<twig:Carousel>`, `<twig:Carousel:Content>`, `<twig:Carousel:Item>
 | `loop` | `false` | Si le carrousel reprend au début après la dernière diapositive. |
 | `options` | `{}` | Des options en plus lues par le contrôleur, fusionnées par-dessus `align` et `loop`. |
 | `autoplay` | `0` | Le délai en millisecondes entre deux changements automatiques de diapositive. Zéro désactive la lecture automatique. |
-| `label` | `'Carousel'` | Le nom accessible de la région du carrousel. |
-| `roleDescription` | `'carousel'` | Ce que le carrousel est annoncé comme étant. |
-| `pauseLabel` | `'Pause'` | Le texte du bouton pendant que les diapositives défilent. |
-| `playLabel` | `'Play'` | Le texte du bouton une fois en pause. |
-| `slideLabel` | `'{index} of {count}'` | Le nom de chaque diapositive, `{index}` et `{count}` remplacés : sa position à partir de 1 et le nombre de diapositives. |
+| `label` | `null` | Le nom accessible de la région du carrousel ; `carousel.label` quand il est nul. |
+| `roleDescription` | `null` | Ce que le carrousel est annoncé comme étant ; `carousel.role` quand il est nul. |
+| `pauseLabel` | `null` | Le texte du bouton pendant que les diapositives défilent ; `carousel.pause` quand il est nul. |
+| `playLabel` | `null` | Le texte du bouton une fois en pause ; `carousel.play` quand il est nul. |
+| `slideLabel` | `null` | Le nom de chaque diapositive, `{index}` et `{count}` remplacés : sa position à partir de 1 et le nombre de diapositives ; `carousel.slide` quand il est nul. |
 
 `<twig:Carousel:Item>`
 
 | Prop | Par défaut | |
 |---|---|---|
-| `roleDescription` | `'slide'` | Ce que la diapositive est annoncée comme étant. |
+| `roleDescription` | `null` | Ce que la diapositive est annoncée comme étant ; `carousel.slide_role` quand il est nul. |
 | `index` | `null` | La position de la diapositive à partir de 1, avec `count` ; sans elle, le contrôleur numérote les diapositives. |
 | `count` | `null` | Le nombre de diapositives, avec `index`. |
 | `label` | `null` | Le nom de la diapositive, à la place de sa position. |
 
 Chaque diapositive est nommée par sa position, « 2 of 5 », comme les WAI-ARIA Authoring Practices le demandent d'un
 carrousel : par le gabarit quand l'élément a `index` et `count`, sinon par le contrôleur une fois connecté ; `label`, ou
-un `aria-label` écrit par l'application, l'emporte. `slideLabel="{index} sur {count}"` les nomme en français.
+un `aria-label` écrit par l'application, l'emporte. `slideLabel="{index} sur {count}"` les nomme en français. Les
+diapositives défilent dans un groupe qui porte le nom du carrousel et prend le focus : les flèches le font défiler, même
+sans script.
 
 `<twig:Carousel:Next>`
 
@@ -845,7 +853,7 @@ un `aria-label` écrit par l'application, l'emporte. `slideLabel="{index} sur {c
 |---|---|---|
 | `variant` | `'outline'` | La variante de style du bouton. |
 | `size` | `'icon-sm'` | La taille du bouton. |
-| `text` | `'Next slide'` | Le libellé accessible du bouton. |
+| `text` | `null` | Le libellé accessible du bouton ; `carousel.next` quand il est nul. |
 
 `<twig:Carousel:Previous>`
 
@@ -853,7 +861,7 @@ un `aria-label` écrit par l'application, l'emporte. `slideLabel="{index} sur {c
 |---|---|---|
 | `variant` | `'outline'` | La variante de style du bouton. |
 | `size` | `'icon-sm'` | La taille du bouton. |
-| `text` | `'Previous slide'` | Le libellé accessible du bouton. |
+| `text` | `null` | Le libellé accessible du bouton ; `carousel.previous` quand il est nul. |
 
 Le contrôleur `carousel` :
 
@@ -903,8 +911,7 @@ Composants : `<twig:Alert>`, `<twig:Alert:Action>`, `<twig:Alert:Description>`, 
 `neutral` et `secondary` n'écrivent aucune classe, `primary`, `success`, `warning` et `danger` une tonalité de phil-ux.
 `destructive` devient `danger` et `default` devient `neutral`, sans alias : une valeur inconnue fait échouer le rendu là
 où Twig est strict. Elle ne prend **aucun rôle d'elle-même** : un avis rendu avec la page se lit dans son fil ; donnez
-`role="status"` à un avis écrit plus tard, et `role="alert"` seulement à un avis urgent, qui interrompt. Son manifeste
-est `alert/component.json`.
+`role="status"` à un avis écrit plus tard, et `role="alert"` seulement à un avis urgent, qui interrompt.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -946,67 +953,6 @@ Composants : `<twig:Select>`, `<twig:Select:OptGroup>`, `<twig:Select:Option>`.
 |---|---|---|
 | `size` | `'default'` | `default` ou `sm`, sur `<twig:Select>`, écrit en `data-size` |
 | `label` | requis | Le nom du groupe, sur `<twig:Select:OptGroup>` |
-
-## Select
-
-Une liste d'options parmi lesquelles en choisir une, soumise comme un champ du formulaire quand elle a un `name`. Pour
-une page sans JavaScript, l'élément `select` est habillé par phil-ux à lui seul.
-
-Composants : `<twig:Select>`, `<twig:Select:Content>`, `<twig:Select:Group>`, `<twig:Select:Item>`,
-`<twig:Select:Label>`, `<twig:Select:Separator>`, `<twig:Select:Trigger>`, `<twig:Select:Value>`.
-
-`<twig:Select>`
-
-| Prop | Par défaut | |
-|---|---|---|
-| `id` | `null` | L'identifiant unique posé sur le déclencheur, pour qu'un `<label for>` puisse le désigner, et qui sert à produire les identifiants internes de Select ; le `for` d'un `Field` autour quand il est nul, sinon `select`. |
-| `name` | `null` | Le nom du champ de formulaire qui porte la valeur choisie. |
-| `value` | `''` | La valeur choisie au premier rendu. |
-| `disabled` | `false` | Si la liste est désactivée. |
-| `required` | `false` | Si une valeur doit être choisie avant que le formulaire puisse être soumis. |
-| `open` | `false` | Si la liste est ouverte au premier rendu. |
-
-`<twig:Select:Content>`
-
-| Prop | Par défaut | |
-|---|---|---|
-| `position` | `'item-aligned'` | Comment le contenu est placé : par-dessus le déclencheur sur l'élément choisi, ou ancré au bord du déclencheur. |
-| `side` | `'bottom'` | Le côté du déclencheur où le contenu apparaît. |
-| `align` | `'start'` | L'alignement du contenu le long de l'axe transversal. |
-
-`<twig:Select:Group>`
-
-| Prop | Par défaut | |
-|---|---|---|
-| `id` | `null` | L'identifiant unique qui lie le groupe à son `Select:Label`, pour que le groupe soit annoncé avec un nom. |
-
-`<twig:Select:Item>`
-
-| Prop | Par défaut | |
-|---|---|---|
-| `value` | requis | La valeur soumise quand cet élément est choisi. |
-| `disabled` | `false` | Si l'élément est désactivé. |
-
-`<twig:Select:Trigger>`
-
-| Prop | Par défaut | |
-|---|---|---|
-| `size` | `'default'` | La taille du déclencheur. |
-
-`<twig:Select:Value>`
-
-| Prop | Par défaut | |
-|---|---|---|
-| `placeholder` | `''` | Le texte affiché tant qu'aucune option n'est choisie. |
-
-Le contrôleur `select` :
-
-| Nature | Nom | |
-|---|---|---|
-| Valeur | `open`, `value` | Comme les props |
-| Cible | `trigger`, `value`, `content`, `viewport`, `item`, `hiddenSelect`, `scrollUpButton`, `scrollDownButton` | Ses parties |
-| Action | `toggle`, `sync`, `selectItem`, `highlightItem`, `unhighlightItem`, `onTriggerKeydown`, `onContentKeydown`, `scrollUp`, `scrollDown`, `onViewportScroll` | L'ouverture, le choix, le clavier et le défilement |
-| Événement | `select:change` | `{value, label}`, et un `change` sur le champ caché |
 
 ## Separator
 
@@ -1068,7 +1014,7 @@ Composants : `<twig:DropdownMenu>`, `<twig:DropdownMenu:CheckboxItem>`, `<twig:D
 |---|---|---|
 | `id` | requis | L'identifiant unique qui sert à produire les identifiants internes de DropdownMenu. |
 | `open` | `false` | Si le menu est ouvert au premier rendu. |
-| `side` | `'bottom'` | Le côté du déclencheur où le menu apparaît. |
+| `side` | `'bottom'` | Le côté du déclencheur où le menu apparaît, `left` étant le début du sens de lecture. |
 | `align` | `'start'` | L'alignement du menu le long de l'axe transversal. |
 
 `<twig:DropdownMenu:CheckboxItem>`
@@ -1223,8 +1169,8 @@ déclencheur d'un `Select` font pareil, sauf si leur `id` est donné. Un `RadioG
 `Field:Label`, qui pointe vers un seul contrôle. Ce que l'application y écrit l'emporte. Un champ relie un contrôle ; un
 champ dans un autre ne relie rien de celui qui l'entoure.
 
-`<twig:Field:Error>` : une alerte active, écrite seulement quand il y a une erreur : un paragraphe pour une, une liste
-pour plusieurs, son bloc à la place de `errors`.
+`<twig:Field:Error>` : écrit seulement quand il y a une erreur : un paragraphe pour une, une liste pour plusieurs, son
+bloc à la place de `errors`. Il n'a aucun rôle : une page qui en écrit un plus tard lui donne `role="alert"`.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1372,7 +1318,7 @@ php bin/console ux:install clipboard --kit=common
 
 ## ColorPicker
 
-`<twig:ColorPicker>` : un `div` de classe `isColorPicker` : le sélecteur de couleur, son texte et ses pastilles.
+`<twig:ColorPicker>` : un `div` de `data-slot` `color-picker` : le sélecteur de couleur, son texte et ses pastilles.
 Contrôleur `color-picker` : les actions `pick`, `type` et `choose`, les cibles `well`, `text` et `swatch`.
 
 | Prop | Par défaut | |
@@ -1388,18 +1334,18 @@ Contrôleur `color-picker` : les actions `pick`, `type` et `choose`, les cibles 
 
 ## DatePicker
 
-`<twig:DatePicker>` : un `div` de classe `isDatePicker` : le champ de date, son bouton et le mois dans une bulle.
+`<twig:DatePicker>` : un `div` de `data-slot` `date-picker` : le champ de date, son bouton et le mois dans une bulle.
 Contrôleur `date-picker` : les actions `toggled`, `navigate`, `choose`, `previous` et `next`, les cibles `input`,
-`trigger`, `panel`, `heading`, `weekdays` et `weeks`, les classes `day` et `weekday`, écrites par le gabarit sur ce que
-crée le script.
+`trigger`, `panel`, `heading`, `weekdays` et `weeks`. Le script donne aux cellules qu'il crée le `data-slot`
+`date-picker-day` et `date-picker-weekday`.
 
-Avec `range`, un `div` de classes `isDatePicker hasRange` et de rôle `group` : deux champs de date, chacun dans une
-étiquette `isDatePickerPart`, et deux mois côte à côte dans `isDatePickerMonths`, chacun un `isDatePickerCalendar` avec
-son titre et sa grille. Le contrôleur ajoute les actions `limit`, sur le début, qui écrit le `min` de la fin, et
-`hover`, les cibles `end` et `status`, une région active, et les valeurs `rangeStartLabel` et `rangeEndLabel` ; il montre
-autant de mois qu'il y a de cibles `weeks`. Un jour de la plage porte `data-range`, `start`, `within` ou `end`, et sa
-cellule `aria-selected`. La fin n'est jamais avant le début dans le navigateur ; l'application revérifie la plage sur le
-serveur.
+Avec `range`, un `div` de `data-slot` `date-picker`, de classe `hasRange` et de rôle `group` : deux champs de date,
+chacun dans une étiquette `date-picker-part`, et deux mois côte à côte dans `date-picker-months`, chacun un
+`date-picker-calendar` avec son titre et sa grille. Le contrôleur ajoute les actions `limit`, sur le début, qui écrit le
+`min` de la fin, et `hover`, les cibles `end` et `status`, une région active, et les valeurs `rangeStartLabel` et
+`rangeEndLabel` ; il montre autant de mois qu'il y a de cibles `weeks`. Un jour de la plage porte `data-range`, `start`,
+`within` ou `end`, et sa cellule `aria-selected`. La fin n'est jamais avant le début dans le navigateur ; l'application
+revérifie la plage sur le serveur.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1480,7 +1426,7 @@ leurs transformations. Un `drum-roll` dit son message quand son roulement finit,
 | `mascot` | `''` | L'adresse de l'image que `mascot` fait sauter à travers l'écran ; un petit personnage au chapeau pointu sans elle |
 | `vibrate` | `false` | Si un appareil qui le peut vibre brièvement quand quelque chose est dessiné |
 | `sounds` | `false` | Si le bouton des sons est affiché ; muette jusqu'à ce que la personne les active |
-| `soundLabel` | `'Sounds'` | Le libellé du bouton des sons |
+| `soundLabel` | `null` | Le libellé du bouton des sons ; `celebration.sounds` quand il est nul |
 
 | Fonction Twig | |
 |---|---|
@@ -1489,31 +1435,31 @@ leurs transformations. Un `drum-roll` dit son message quand son roulement finit,
 
 ## SeasonalDecor
 
-`<twig:SeasonalDecor>` : rien pour un décor inconnu ; sinon un `div` de classe `isSeasonalDecor`, qui ne prend aucune
-place : le coquelicot, un `svg` de classe `isSeasonalDecorPoppy` fixé dans un coin, pour le décor `poppy` ; le `template`
-de son canvas, de classe `isSeasonalDecorCanvas`, et celui d'un œuf, un bouton de classe `isSeasonalEgg` ; le paragraphe
-de classe `isSeasonalDecorCounter`, une région active polie ; le bouton de classe `isSeasonalDecorClose`, caché jusqu'à
-ce que le contrôleur le montre. Contrôleur `seasonal-decor` : l'action `close`, et un clic sur chaque œuf, qui écoute
-lui-même, les nids se trouvant hors du contrôleur ; les événements `seasonal-decor:closed`, `seasonal-decor:found`, dont
-le `detail` donne `found` et `total`, `seasonal-decor:hunted` et `seasonal-decor:code` ; l'événement DOM `celebrate` sur
-la fenêtre quand le dernier œuf est trouvé et quand le code est tapé. Les pièces bougent pendant la `duration` et
-s'estompent pendant ses 1,5 dernières secondes ; une image fixe là où le mouvement est réduit, par le système ou par
-`data-motion="reduce"` sur un ancêtre, ou un jour sobre ; rien quand la personne a choisi `data-celebrations="none"`,
-sauf un décor sobre. La fermeture et les œufs trouvés sont retenus dans le stockage local sous
-`phil-seasonal-decor:closed:<holiday>` et `phil-seasonal-decor:eggs:<holiday>`.
+`<twig:SeasonalDecor>` : rien pour un décor inconnu ; sinon un `div` de `data-slot` `seasonal-decor`, qui ne prend
+aucune place : le coquelicot, un `svg` de `data-slot` `seasonal-decor-poppy` fixé dans un coin, pour le décor `poppy` ;
+le `template` de son canvas, de `data-slot` `seasonal-decor-canvas`, et celui d'un œuf, un bouton de `data-slot`
+`seasonal-decor-egg` ; le paragraphe de `data-slot` `seasonal-decor-counter`, une région active polie ; le bouton de
+`data-slot` `seasonal-decor-close`, caché jusqu'à ce que le contrôleur le montre. Contrôleur `seasonal-decor` : l'action
+`close`, et un clic sur chaque œuf, qui écoute lui-même, les nids se trouvant hors du contrôleur ; les événements
+`seasonal-decor:closed`, `seasonal-decor:found`, dont le `detail` donne `found` et `total`, `seasonal-decor:hunted` et
+`seasonal-decor:code` ; l'événement DOM `celebrate` sur la fenêtre quand le dernier œuf est trouvé et quand le code est
+tapé. Les pièces bougent pendant la `duration` et s'estompent pendant ses 1,5 dernières secondes ; une image fixe là où
+le mouvement est réduit, par le système ou par `data-motion="reduce"` sur un ancêtre, ou un jour sobre ; rien quand la
+personne a choisi `data-celebrations="none"`, sauf un décor sobre. La fermeture et les œufs trouvés sont retenus dans le
+stockage local sous `phil-seasonal-decor:closed:<holiday>` et `phil-seasonal-decor:eggs:<holiday>`.
 
 | Prop | Par défaut | |
 |---|---|---|
 | `decor` | `''` | Ce qui est dessiné : `snow`, `hearts`, `clovers`, `eggs`, `bats`, `leaves`, `petals`, `lanterns`, `maple-leaves`, `fleurs-de-lis` ou `poppy` ; rien pour tout autre nom |
 | `holiday` | `''` | Sous quoi la fermeture et les œufs trouvés sont retenus, en règle générale `seasonal_decor().id` ; pour la page seule sans lui |
 | `sober` | `false` | Un jour du souvenir : une image fixe, pas de chasse, pas de code ; toujours pour le coquelicot |
-| `closeLabel` | `Hide the decorations` | Le nom du bouton qui le ferme |
+| `closeLabel` | `null` | Le nom du bouton qui le ferme ; `seasonal_decor.close` quand il est nul |
 | `eggs` | `0` | Combien d'œufs se cachent dans les éléments marqués `data-egg-nest`, dans le décor sans eux |
-| `eggLabel` | `A hidden egg` | Le nom de chaque œuf |
-| `counter` | `Eggs found: %found% of %total%` | Ce que dit la chasse à chaque œuf trouvé |
-| `hunted` | `Every egg found!` | Ce qui est dit, et célébré, quand le dernier œuf est trouvé |
+| `eggLabel` | `null` | Le nom de chaque œuf ; `seasonal_decor.egg` quand il est nul |
+| `counter` | `null` | Ce que dit la chasse à chaque œuf trouvé ; `seasonal_decor.counter` quand il est nul |
+| `hunted` | `null` | Ce qui est dit, et célébré, quand le dernier œuf est trouvé ; `seasonal_decor.hunted` quand il est nul |
 | `code` | Le code Konami | Les touches du code secret, séparées par des espaces, comme les nomme `KeyboardEvent.key` ; aucune quand il est vide |
-| `codeMessage` | `You found the secret code!` | Ce que dit la `Celebration` de la page quand le code est tapé |
+| `codeMessage` | `null` | Ce que dit la `Celebration` de la page quand le code est tapé ; `seasonal_decor.code` quand il est nul |
 | `codeEffect` | `fireworks` | L'effet qu'elle joue alors, et quand le dernier œuf est trouvé |
 | `duration` | `12000` | Combien de temps le décor bouge, en millisecondes, que le contrôleur garde entre 2000 et 15000 |
 
@@ -1523,38 +1469,38 @@ sauf un décor sobre. La fermeture et les œufs trouvés sont retenus dans le st
 
 ## Podium
 
-`<twig:Podium>` : un `div` de classe `isPodium` : la liste ordonnée de classe `isPodiumPlaces`, nommée par `label`, des
-trois premiers de `places`, chacun un `isPodiumPlace` avec son `data-place`, son nom, `isPodiumName`, son score,
-`isPodiumScore`, quand il en a un, et sa marche, `isPodiumStep`, cachée aux lecteurs d'écran ; ce qui suit, dans son bloc
-`content` ; le paragraphe de classe `isPodiumMessage`, une région active polie. Contrôleur `podium` : l'action `rise` ;
-`data-state` sur le podium, `waiting`, puis `rising`, puis `risen` 1,2 seconde plus tard pour trois places, la troisième
-montant la première ; l'événement `podium:risen` et, avec un `effect`, l'événement DOM `celebrate` sur la fenêtre. Là où
-le mouvement est réduit, par le système ou par `data-motion="reduce"` sur un ancêtre, les places sont debout dès le
-départ.
+`<twig:Podium>` : un `div` de `data-slot` `podium` : la liste ordonnée de `data-slot` `podium-places`, nommée par
+`label`, des trois premiers de `places`, chacun un `podium-place` avec son `data-place`, son nom, `podium-name`, son
+score, `podium-score`, quand il en a un, et sa marche, `podium-step`, cachée aux lecteurs d'écran ; ce qui suit, dans
+son bloc `content` ; le paragraphe de `data-slot` `podium-message`, une région active polie. Contrôleur `podium` :
+l'action `rise` ; `data-state` sur le podium, `waiting`, puis `rising`, puis `risen` 1,2 seconde plus tard pour trois
+places, la troisième montant la première ; l'événement `podium:risen` et, avec un `effect`, l'événement DOM `celebrate`
+sur la fenêtre. Là où le mouvement est réduit, par le système ou par `data-motion="reduce"` sur un ancêtre, les places
+sont debout dès le départ.
 
 | Prop | Par défaut | |
 |---|---|---|
 | `places` | `[]` | Les trois premiers du classement, dans leur ordre, chacun un `name` et un `score` facultatif ; les suivants laissés de côté |
-| `label` | `Podium` | Le nom de la liste, pour les lecteurs d'écran |
+| `label` | `null` | Le nom de la liste, pour les lecteurs d'écran ; `podium.label` quand il est nul |
 | `message` | `''` | Ce qui est dit une fois qu'ils sont debout sur leurs marches |
 | `effect` | `''` | L'effet que joue la `Celebration` de la page une fois qu'ils sont debout ; aucun quand il est vide |
 | `autoplay` | `true` | Si elles montent dès que le podium entre dans la vue ; sinon par l'action `podium#rise` |
 
 ## ScratchCard
 
-`<twig:ScratchCard>` : un `div` de classe `isScratchCard` : le prix, dans son bloc `content`, dans un `div` de classe
-`isScratchCardPrize` ; le `template` de sa couverture, un canvas de classe `isScratchCardCover` ; le bouton de classe
-`isScratchCardButton`, caché jusqu'à ce que le contrôleur le montre ; le paragraphe de classe `isScratchCardMessage`, une
-région active polie. Contrôleur `scratch-card` : les actions `press`, `scratch` et `release` du pointeur sur la
-couverture, et `reveal` ; l'événement `scratch-card:revealed` et, avec un `effect`, l'événement DOM `celebrate` sur la
-fenêtre. Tant qu'il est couvert, le prix est `aria-hidden` et `inert` ; la part grattée est comptée sur une grille de 12
-par 8 cellules ; une fois révélée, la couverture s'estompe en 300 millisecondes, d'un coup là où le mouvement est
-réduit, et le focus passe au prix quand il était sur le bouton. La couverture est peinte en
+`<twig:ScratchCard>` : un `div` de `data-slot` `scratch-card` : le prix, dans son bloc `content`, dans un `div` de
+`data-slot` `scratch-card-prize` ; le `template` de sa couverture, un canvas de `data-slot` `scratch-card-cover` ; le
+bouton de `data-slot` `scratch-card-button`, caché jusqu'à ce que le contrôleur le montre ; le paragraphe de `data-slot`
+`scratch-card-message`, une région active polie. Contrôleur `scratch-card` : les actions `press`, `scratch` et `release`
+du pointeur sur la couverture, et `reveal` ; l'événement `scratch-card:revealed` et, avec un `effect`, l'événement DOM
+`celebrate` sur la fenêtre. Tant qu'il est couvert, le prix est `aria-hidden` et `inert` ; la part grattée est comptée
+sur une grille de 12 par 8 cellules ; une fois révélée, la couverture s'estompe en 300 millisecondes, d'un coup là où le
+mouvement est réduit, et le focus passe au prix quand il était sur le bouton. La couverture est peinte en
 `--phil-color-neutral-fill-loud`.
 
 | Prop | Par défaut | |
 |---|---|---|
-| `label` | `Reveal` | Les mots du bouton qui révèle le prix d'un coup |
+| `label` | `null` | Les mots du bouton qui révèle le prix d'un coup ; `scratch_card.reveal` quand il est nul |
 | `message` | `''` | Ce qui est dit une fois le prix révélé ; son texte quand il est vide |
 | `threshold` | `50` | La part de la couverture, en pourcentage, qui révèle le prix une fois grattée, gardée entre 10 et 90 |
 | `effect` | `''` | L'effet que joue la `Celebration` de la page une fois le prix révélé ; aucun quand il est vide |
@@ -1572,8 +1518,8 @@ réduit, et le focus passe au prix quand il était sur le bouton. La couverture 
 
 ## Stepper
 
-`<twig:Stepper>` : un `ol` de classe `isStepper`, qui contient des `<twig:Stepper:Item>`, un `li` de classe
-`isStepperItem`.
+`<twig:Stepper>` : un `ol` de `data-slot` `stepper`, qui contient des `<twig:Stepper:Item>`, un `li` de `data-slot`
+`stepper-item`.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1589,8 +1535,8 @@ réduit, et le focus passe au prix quand il était sur le bouton. La couverture 
 
 ## ActivityCalendar
 
-`<twig:ActivityCalendar>` : un `div` de classe `hasActivityCalendar`, qui contient le `ol` de classe
-`isActivityCalendar` et la légende.
+`<twig:ActivityCalendar>` : un `div` de `data-slot` `activity-calendar`, qui contient le `ol` de `data-slot`
+`activity-calendar-days` et la légende.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1602,7 +1548,7 @@ réduit, et le focus passe au prix quand il était sur le bouton. La couverture 
 
 ## Tree
 
-`<twig:Tree>` : un `ul` de classe `isTree`, qui contient des `<twig:Tree:Item>`, un `li` de classe `isTreeItem`.
+`<twig:Tree>` : un `ul` de `data-slot` `tree`, qui contient des `<twig:Tree:Item>`, un `li` de `data-slot` `tree-item`.
 Contrôleur `tree` : les actions `navigate` et `activate`, les cibles `item`, `toggle` et `link`, l'événement
 `tree:select`, dont le `detail.value` est la valeur de l'élément.
 
@@ -1623,8 +1569,8 @@ Contrôleur `tree` : les actions `navigate` et `activate`, les cibles `item`, `t
 
 ## Rating
 
-`<twig:Rating>` : un `fieldset` de boutons radio avec un `name`, un `span` de `role="img"` sans lui, tous deux de classe
-`isRating` ; aucun contrôleur.
+`<twig:Rating>` : un `fieldset` de boutons radio avec un `name`, un `span` de `role="img"` sans lui, tous deux de
+`data-slot` `rating` ; aucun contrôleur.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1639,7 +1585,7 @@ Contrôleur `tree` : les actions `navigate` et `activate`, les cibles `item`, `t
 
 ## NumberInput
 
-`<twig:NumberInput>` : un `div` de classe `isNumberInput`. Contrôleur `number-input` : les actions `decrement`,
+`<twig:NumberInput>` : un `div` de `data-slot` `number-input`. Contrôleur `number-input` : les actions `decrement`,
 `increment` et `refresh`.
 
 | Prop | Par défaut | |
@@ -1658,8 +1604,9 @@ Contrôleur `tree` : les actions `navigate` et `activate`, les cibles `item`, `t
 
 ## FileInput
 
-`<twig:FileInput>` : un `div` de classe `isFileInput`. Contrôleur `file-input` : les actions `over`, `leave`, `drop`,
-`list` et `clear`, les classes `item` et `dragging`. Ses limites servent le lecteur ; le serveur valide ce qu'il reçoit.
+`<twig:FileInput>` : un `div` de `data-slot` `file-input`. Contrôleur `file-input` : les actions `over`, `leave`,
+`drop`, `list` et `clear`, la classe `dragging` ; chaque fichier qu'il liste est un `li` de `data-slot`
+`file-input-item`. Ses limites servent le lecteur ; le serveur valide ce qu'il reçoit.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1677,7 +1624,7 @@ Contrôleur `tree` : les actions `navigate` et `activate`, les cibles `item`, `t
 
 ## Tag
 
-`<twig:Tag>` : un `span` de classe `isTag`. Contrôleur `tag`, quand elle peut être retirée : l'action `remove`,
+`<twig:Tag>` : un `span` de `data-slot` `tag`. Contrôleur `tag`, quand elle peut être retirée : l'action `remove`,
 l'événement `tag:remove`, qui peut être annulé et dont le `detail.name` est la valeur de l'étiquette.
 
 | Prop | Par défaut | |
@@ -1690,24 +1637,63 @@ l'événement `tag:remove`, qui peut être annulé et dont le `detail.name` est 
 
 ## RelativeTime
 
-`<twig:RelativeTime>` : un `time` de classe `isRelativeTime`. Contrôleur `relative-time`, sur une seule minuterie,
-relancée quand la page revient.
+`<twig:RelativeTime>` : un `time` sans classe, le moment écrit en entier par ICU, puis comme le temps écoulé depuis
+maintenant par le contrôleur `relative-time`, sur une seule minuterie, relancée quand la page revient. La date suit en
+texte caché, jamais dans un `title`. Les mots viennent du noyau `relative_time_core.js`.
 
 | Prop | Par défaut | |
 |---|---|---|
-| `datetime` | requis | Le moment |
-| `format` | `Y-m-d H:i` | La date écrite par le serveur, au format du filtre `date` |
-| `locale` | `null` | La langue du texte ; celle de la page quand elle est nulle |
+| `datetime` | `null` | Le moment ; rien n'est écrit quand il est nul ou vide |
+| `dateStyle` | `medium` | Comment le serveur écrit la date : `short`, `medium`, `long` ou `full` |
+| `timeStyle` | `short` | Comment le serveur écrit l'heure : `none`, `short` ou `medium` |
+| `timezone` | `null` | Le fuseau dans lequel le serveur écrit le moment ; celui de Twig quand il est nul |
+| `locale` | `null` | La langue du texte, écrite dans `lang` ; celle de la page quand elle est nulle |
 | `length` | `long` | La longueur des mots |
 | `limit` | `0` | Jusqu'à quel âge un moment reste relatif, en secondes ; 0 pour toujours |
+
+## Link
+
+`<twig:Link>` : un `a`, sans classe dans une phrase.
+
+| Prop | Par défaut | |
+|---|---|---|
+| `href` | requis | L'adresse où mène le lien |
+| `isInline` | `true` | Si le lien fait partie d'une phrase, souligné ; faux pour un lien seul, de classe `isStandalone` |
+| `isExternal` | `false` | Une nouvelle fenêtre, `rel="external noopener"`, et les mots cachés `link.external` |
+| `isWanted` | `false` | Une page encore à créer : la classe `isWanted` et les mots cachés `link.wanted` |
+
+## Highlight
+
+`<twig:Highlight>` : un texte dont les mots cherchés sont dans des éléments `mark`, écrit par le filtre
+`highlight_terms`. Un script fait de même avec `highlight()` de `highlight_core.js`, qui donne des morceaux de texte,
+jamais de HTML.
+
+| Prop | Par défaut | |
+|---|---|---|
+| `text` | `null` | Le texte, échappé ; rien n'est écrit quand il est nul ou vide |
+| `terms` | `null` | Les mots à marquer, séparés par des espaces, ou une liste de mots et d'expressions ; la casse, les accents et les ligatures ne comptent pas |
+| `isWholeWord` | `true` | Si un terme n'est marqué que comme mot entier |
+
+## Les filtres de nombres et de textes
+
+Des filtres du bundle, pour ce que Twig et `twig/intl-extra` n'écrivent pas. ICU les écrit dans la langue donnée en
+dernier, ou dans celle de la page ; une valeur absente n'écrit rien.
+
+| Filtre | Exemple | |
+|---|---|---|
+| `signed` | `{{ -5\|signed }}` : `−5` | Le signe toujours, le moins en vrai signe, U+2212 |
+| `value_change` | `{{ 12\|value_change(7) }}` : `12 ➜ 7 (−5)` | La flèche est lue comme un mot, `value_change.becomes` |
+| `number_compact` | `{{ 1234\|number_compact }}` : `1,2 k` | L'unité dans un `abbr` qui la dit en entier |
+| `bytes` | `{{ 3400000\|bytes }}` : `3,4 Mo` | Des unités décimales, un kilooctet valant 1 000 octets, dans un `abbr` |
+| `duration_long` | `{{ 5400\|duration_long }}` : `1 h 30 min` | À partir de secondes, jusqu'aux jours ; une durée négative échoue |
+| `highlight_terms` | `{{ title\|highlight_terms(query) }}` | Le texte de `Highlight` |
 
 ## Time
 
 `<twig:Time>` : un `time` sans classe, habillé par la base de `phil/ux-css`, son texte écrit par `format_datetime` de `twig/intl-extra`, son
 `datetime` l'instant avec son décalage, ou le jour pour une date seule ; rien pour un moment manquant. Avec `isLocal`,
 contrôleur `time`, qui réécrit le moment une fois dans le fuseau du navigateur, par son noyau `time_core.js`. Le fuseau
-et l'heure du lecteur sont dits par les messages `time.zone` et `time.local` du domaine `phil_ux_kit`. Son manifeste
-est `time/component.json`.
+et l'heure du lecteur sont dits par les messages `time.zone` et `time.local` du domaine `phil_ux_kit`.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1722,7 +1708,7 @@ est `time/component.json`.
 
 ## ProgressRing
 
-`<twig:ProgressRing>` : un `div` de `role="progressbar"` et de classe `isProgressRing` ; aucun contrôleur.
+`<twig:ProgressRing>` : un `div` de `role="progressbar"` et de `data-slot` `progress-ring` ; aucun contrôleur.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1733,8 +1719,8 @@ est `time/component.json`.
 
 ## Sparkline
 
-`<twig:Sparkline>` : un `svg` de `role="img"` et de classe `isSparkline`, dessiné par le serveur ; rien n'est écrit sans
-valeurs. Les 365 dernières valeurs sont gardées.
+`<twig:Sparkline>` : un `svg` de `role="img"` et de `data-slot` `sparkline`, dessiné par le serveur ; rien n'est écrit
+sans valeurs. Les 365 dernières valeurs sont gardées.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1746,8 +1732,8 @@ valeurs. Les 365 dernières valeurs sont gardées.
 
 ## BeforeAfter
 
-`<twig:BeforeAfter>` : un `div` de classe `isBeforeAfter`, avec les blocs `before` et `after`. Contrôleur `before-after`
-: l'action `move`, les cibles `range` et `before`.
+`<twig:BeforeAfter>` : un `div` de `data-slot` `before-after`, avec les blocs `before` et `after`. Contrôleur
+`before-after` : l'action `move`, les cibles `range` et `before`.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1756,12 +1742,12 @@ valeurs. Les 365 dernières valeurs sont gardées.
 
 ## Chart
 
-`<twig:Chart>` : une `figure` de classe `isChart`, sa légende, le dessin en SVG caché aux lecteurs d'écran, une légende
-des séries quand il y en a plusieurs, et le tableau des valeurs. L'échelle est arrondie à des pas de 1, 2 ou 5 fois une
-puissance de dix, de quatre à six quelles que soient les valeurs ; une valeur absente coupe la ligne, une valeur seule
-entre deux absentes est un point. Les 366 dernières étiquettes et les six premières séries sont gardées. Chaque série
-prend une tonalité, `isPrimary`, `isInfo`, `isSuccess`, `isWarning`, `isDanger` puis `isNeutral`, et à partir de la
-deuxième, sa ligne un tiret à elle.
+`<twig:Chart>` : une `figure` de `data-slot` `chart`, sa légende, le dessin en SVG caché aux lecteurs d'écran, une
+légende des séries quand il y en a plusieurs, et le tableau des valeurs. L'échelle est arrondie à des pas de 1, 2 ou 5
+fois une puissance de dix, de quatre à six quelles que soient les valeurs ; une valeur absente coupe la ligne, une
+valeur seule entre deux absentes est un point. Les 366 dernières étiquettes et les six premières séries sont gardées.
+Chaque série prend une tonalité, `isPrimary`, `isInfo`, `isSuccess`, `isWarning`, `isDanger` puis `isNeutral`, et à
+partir de la deuxième, sa ligne un tiret à elle.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1772,27 +1758,15 @@ deuxième, sa ligne un tiret à elle.
 | `width`, `height` | `640`, `320` | La taille du dessin, qui rétrécit à sa boîte |
 | `tableLabel` | `null` | Le résumé d'un dévoilement qui montre le tableau ; sans lui, seuls les lecteurs d'écran le lisent |
 
-## ChartJs
-
-`<twig:ChartJs>` : une `figure` de classe `isChart hasChartJs`, le canevas que dessine Symfony UX Chart.js, caché aux
-lecteurs d'écran, et le tableau des mêmes valeurs lu dans les données du graphique. Chart.js, ses options et ses
-extensions sont ceux de l'application ; la recette dépend de `symfony/ux-chartjs`, qu'ajoute `ux:install`.
-
-| Prop | Par défaut | |
-|---|---|---|
-| `chart` | requis | Le `Symfony\UX\Chartjs\Model\Chart` que l'application a bâti |
-| `label` | requis | Ce que montre le graphique, sa légende |
-| `tableLabel` | `null` | Le résumé d'un dévoilement qui montre le tableau ; sans lui, seuls les lecteurs d'écran le lisent |
-
 ## ThemeSwitcher
 
-`<twig:ThemeSwitcher>` : un `fieldset` de classes `isThemeSwitcher isToggleGroup`, caché jusqu'à ce que son contrôleur
-démarre, sa légende lue par les lecteurs d'écran seuls et trois étiquettes `isToggle` autour de leurs boutons radio,
-`light`, `dark` et `system`, le dernier coché. Contrôleur `theme-switcher` : l'action `choose`, les cibles `option`,
-l'événement `theme-switcher:change`, dont `detail.theme` est le choix. Le choix est gardé dans le `localStorage` du
-navigateur sous `storageKey` et écrit sur la racine comme `data-theme`, que phil-ux lit ; `system` retire les deux, et
-la page suit de nouveau `prefers-color-scheme`. Un choix fait dans un autre onglet est suivi. Là où le stockage est
-refusé, le choix ne vaut que pour la page.
+`<twig:ThemeSwitcher>` : un `fieldset` de classe `isThemeSwitcher` et de `data-slot` `toggle-group`, caché jusqu'à ce
+que son contrôleur démarre, sa légende lue par les lecteurs d'écran seuls et trois étiquettes `toggle` autour de leurs
+boutons radio, `light`, `dark` et `system`, le dernier coché. Contrôleur `theme-switcher` : l'action `choose`, les
+cibles `option`, l'événement `theme-switcher:change`, dont `detail.theme` est le choix. Le choix est gardé dans le
+`localStorage` du navigateur sous `storageKey` et écrit sur la racine comme `data-theme`, que phil-ux lit ; `system`
+retire les deux, et la page suit de nouveau `prefers-color-scheme`. Un choix fait dans un autre onglet est suivi. Là où
+le stockage est refusé, le choix ne vaut que pour la page.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1802,6 +1776,13 @@ refusé, le choix ne vaut que pour la page.
 | `systemLabel` | `null` | Le nom du schéma du système ; `theme_switcher.system` quand il est nul |
 | `name` | `theme` | Le nom des boutons radio, unique dans la page |
 | `storageKey` | `theme` | La clé du choix dans le stockage du navigateur, la même que celle du script |
+| `isScoped` | `false` | S'il change une partie de la page, claire ou sombre, et ne garde rien |
+| `scope` | `null` | L'identifiant de cette partie ; sans lui, le rendu échoue quand `isScoped` est vrai |
+| `theme` | `light` | Le schéma coché au départ avec `isScoped`, `light` ou `dark` |
+
+Avec `isScoped`, il n'y a pas de choix du système, `data-theme` s'écrit sur l'élément de la page dont l'identifiant est
+`scope`, et le stockage n'est ni lu ni écrit. L'événement porte cet identifiant dans `detail.scope`, ce qui le distingue
+d'un changement de toute la page. Le groupe reste caché tant que l'élément n'est pas dans la page.
 
 `<twig:ThemeSwitcher:Script>`, dans le `head` avant les feuilles de style : un script en ligne classique, exécuté avant
 la première peinture, qui écrit le schéma gardé sur la racine, pour que la page ne clignote jamais dans l'autre. Son
@@ -1812,6 +1793,52 @@ texte ne change jamais : une politique de sécurité du contenu l'autorise par s
 |---|---|---|
 | `storageKey` | `theme` | La clé du choix dans le stockage du navigateur, la même que celle du sélecteur |
 | `nonce` | `null` | Le nonce de la politique de sécurité du contenu de la requête |
+
+## Playground
+
+`<twig:Playground>` : un formulaire des propriétés que le lecteur peut changer, au-dessus d'un `Preview` dont le
+contenu est l'exemple rendu avec ses choix. Le formulaire part en GET vers `action`, une page qui rend le même bac à
+sable : avec le contrôleur, seuls la scène et le code de cette page remplacent ceux de l'écran ; sans script, un
+bouton l'ouvre. L'état dit que l'exemple est à jour, ou qu'il n'a pas pu l'être. Contrôleur `playground` : l'action
+`update`, les cibles `form` et `status`.
+
+| Prop | Par défaut | |
+|---|---|---|
+| `id` | `required` | Un identifiant unique, le même dans la page d'`action` |
+| `title` | `required` | Le titre de l'exemple, qui le nomme |
+| `action` | `required` | L'URL, sans paramètres, de la page qui rend ce bac à sable avec les choix, `props[nom]` dans ses paramètres |
+| `controls` | `[]` | Les contrôles, chacun un tableau de `name`, `type`, `bool` ou `choice`, `values`, les textes d'un choix, et `value`, la valeur courante |
+| `code` | `null` | Le code de l'exemple tel que choisi ; aucun quand il est nul |
+| `theme` | `light` | Le schéma de la scène au départ, `light` ou `dark` |
+| `level` | `3` | Le niveau du titre, de 1 à 6 |
+| `lang` | `null` | La langue de la scène, là où elle n'est pas celle de la page |
+
+Un choix est un texte du lecteur : la page doit garder les valeurs qu'elle offre et ignorer toute autre.
+
+## Preview
+
+`<twig:Preview>` : une `section` nommée par son titre, `data-slot="preview"`, pour les pages qui montrent des composants.
+Son contenu est la scène, dans le schéma `theme`, qu'un `ThemeSwitcher` limité à elle change à part de la page. `code`
+s'affiche comme du texte dans un `Collapsible` replié, avec un `CopyButton` ; le filtre `highlight` de
+`phil/highlight-bundle` le colore là où il est installé. Avec `src`, la scène est une page du site dans un `iframe`, dont
+le lecteur change la largeur : trois boutons, 320 pixels, 768 pixels et toute la largeur, et un `separator` que déplacent
+les flèches, Début et Fin, ou le glissement. Contrôleur `preview`, avec `src` seulement : les actions `size`, `press`,
+`grab`, `drag`, `drop` et `paint`, les cibles `stage`, `frame`, `handle` et `sizes`.
+
+| Prop | Par défaut | |
+|---|---|---|
+| `id` | `required` | Un identifiant unique, valide dans un sélecteur CSS, par lequel commencent tous les autres de l'exemple |
+| `title` | `required` | Le titre de l'exemple, qui le nomme ainsi que le cadre |
+| `code` | `null` | Le code à montrer et à copier ; aucun quand il est nul |
+| `language` | `twig` | La langue du code, pour ses couleurs |
+| `theme` | `light` | Le schéma de la scène au départ, `light` ou `dark` |
+| `isOpen` | `false` | Si le code est déplié au départ |
+| `level` | `3` | Le niveau du titre, de 1 à 6 |
+| `src` | `null` | L'URL d'une page du site à montrer dans un cadre que le lecteur redimensionne, à la place du contenu |
+| `lang` | `null` | La langue de la scène, là où elle n'est pas celle de la page |
+
+La page du cadre doit laisser le site l'encadrer : `frame-ancestors 'self'`, ou `X-Frame-Options: SAMEORIGIN`. Le schéma
+de la scène s'écrit sur sa racine quand elle vient de la même origine ; une page d'ailleurs garde le sien.
 
 ## StickyHeader
 
@@ -1832,10 +1859,10 @@ le focus.
 
 ## Timeline
 
-`<twig:Timeline>` : un `ol` de classe `isTimeline`, contenant des `<twig:Timeline:Item>`, un `li` de classe
-`isTimelineItem` : sa date, un `time` de classe `isTimelineDate`, puis son bloc `content` dans un `div` de classe
-`isTimelineContent`. Les entrées gardent l'ordre où elles sont données ; la ligne et les marqueurs sont dessinés par la
-feuille de style.
+`<twig:Timeline>` : un `ol` de `data-slot` `timeline`, contenant des `<twig:Timeline:Item>`, un `li` de `data-slot`
+`timeline-item` : sa date, un `time` de `data-slot` `timeline-date`, puis son bloc `content` dans un `div` de
+`data-slot` `timeline-content`. Les entrées gardent l'ordre où elles sont données ; la ligne et les marqueurs sont
+dessinés par la feuille de style.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1849,22 +1876,3 @@ feuille de style.
 | `format` | `Y-m-d` | La date écrite, dans le format du filtre `date` |
 | `dateLabel` | `null` | La date écrite à la place, comme une saison ou une année |
 | `allDay` | `true` | Si le `datetime` du `time` est le jour seul, `Y-m-d`, plutôt que le moment avec son décalage |
-
-## FloatingLabel
-
-`<twig:FloatingLabel>` : un `div` de classe `hasFloatingLabel`, contenant un `input`, ou un `textarea` quand `type` est
-`textarea`, puis son `label`. L'étiquette se tient dans le contrôle vide et passe au-dessus dès que le contrôle a une
-valeur ou le focus ; elle reste affichée et est celle du contrôle, jamais un texte indicatif. Le texte indicatif du
-contrôle est une seule espace, ce qui dit à la feuille de style qu'il est vide. Aucun contrôleur.
-
-| Prop | Par défaut | |
-|---|---|---|
-| `label` | requis | Le nom du champ, affiché dans celui-ci |
-| `id` | requis | L'identifiant du contrôle, vers lequel pointe l'étiquette |
-| `name` | `null` | Le nom du contrôle dans le formulaire |
-| `type` | `text` | Le type de l'input, ou `textarea` pour un texte de plusieurs lignes |
-| `value` | `null` | La valeur du contrôle |
-| `autocomplete` | `null` | L'`autocomplete` du contrôle |
-| `describedBy` | `null` | L'identifiant de l'élément qui décrit le contrôle, comme une aide ou une erreur |
-| `required` | `false` | Si le champ doit être rempli |
-| `disabled` | `false` | Si le champ ne peut pas être modifié pour l'instant |

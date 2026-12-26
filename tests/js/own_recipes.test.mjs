@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import BeforeAfterController from '../../before-after/assets/controllers/before_after_controller.js';
-import ColorPickerController, { normalize } from '../../color-picker/assets/controllers/color_picker_controller.js';
+import ColorPickerController from '../../color-picker/assets/controllers/color_picker_controller.js';
+import { normalize } from '../../color-picker/assets/controllers/color_picker_core.js';
 import CopyButtonController from '../../copy-button/assets/controllers/copy_button_controller.js';
-import DatePickerController, {
+import DatePickerController from '../../date-picker/assets/controllers/date_picker_controller.js';
+import {
     addMonths,
     iso,
     monthOf,
@@ -12,12 +14,13 @@ import DatePickerController, {
     parse,
     shownFrom,
     weeks,
-} from '../../date-picker/assets/controllers/date_picker_controller.js';
-import FileInputController, { accepted, sizeText } from '../../file-input/assets/controllers/file_input_controller.js';
+} from '../../date-picker/assets/controllers/date_picker_core.js';
+import FileInputController from '../../file-input/assets/controllers/file_input_controller.js';
+import { accepted, sizeText } from '../../file-input/assets/controllers/file_input_core.js';
 import NumberInputController from '../../number-input/assets/controllers/number_input_controller.js';
-import RelativeTimeController, { relative } from '../../relative-time/assets/controllers/relative_time_controller.js';
+import RelativeTimeController from '../../relative-time/assets/controllers/relative_time_controller.js';
+import { relative, relativeText } from '../../relative-time/assets/controllers/relative_time_core.js';
 import TagController from '../../tag/assets/controllers/tag_controller.js';
-import { sideClasses } from '../../tooltip/assets/controllers/tooltip_controller.js';
 import TreeController from '../../tree/assets/controllers/tree_controller.js';
 import { browser, FakeElement, stimulate } from './fake.mjs';
 
@@ -27,15 +30,6 @@ beforeEach(() => {
 });
 
 const element = (properties = {}) => Object.assign(new FakeElement(), properties);
-
-test('tooltip: the class of each side, mirrored right to left', () => {
-    assert.deepEqual(sideClasses('top', false), { isTop: true, isBottom: false, isStart: false, isEnd: false });
-    assert.deepEqual(sideClasses('bottom', true), { isTop: false, isBottom: true, isStart: false, isEnd: false });
-    assert.equal(sideClasses('left', false).isStart, true);
-    assert.equal(sideClasses('left', true).isEnd, true);
-    assert.equal(sideClasses('right', false).isEnd, true);
-    assert.equal(sideClasses('right', true).isStart, true);
-});
 
 const copyButton = (values = {}) => {
     const trigger = element({ hidden: true });
@@ -337,7 +331,6 @@ const fileInput = ({ accept = '', multiple = true, maxSize = 0, files = [] } = {
         targets: { zone: [zone], input: [input], list: [list], error: [error], clear: [clear] },
         values: { maxSize, rejectedLabel: 'Left: {count}' },
     });
-    controller.itemClasses = ['row'];
     controller.draggingClasses = ['drag'];
 
     return { controller, input, zone, error, clear, list };
@@ -348,7 +341,7 @@ test('file input: what it holds is listed as text', () => {
     const { controller, error, clear, list } = fileInput({ files: [file] });
     controller.list();
     assert.equal(list.children[0].textContent, '<b>.png (2 kB)');
-    assert.equal(list.children[0].classes.has('row'), true);
+    assert.equal(list.children[0].dataset.slot, 'file-input-item');
     assert.equal(clear.hidden, false);
     assert.equal(error.textContent, '');
 });
@@ -481,48 +474,89 @@ test('relative time: the unit, the number and how long it stays right', () => {
     assert.equal(relative(now - 400 * 86400000, now).next, 3600000);
 });
 
+/** An element whose text, as in the DOM, is that of its children, and is replaced whole. */
+class TextElement extends FakeElement {
+    written = '';
+
+    get textContent() {
+        return (this.written ?? '') + this.children.map((child) => child.textContent).join('');
+    }
+
+    set textContent(text) {
+        this.written = text;
+        this.children = [];
+    }
+
+    append(child) {
+        this.children.push(child);
+    }
+
+    closest(selector) {
+        return selector === '[lang]' && this.within ? this.within : null;
+    }
+}
+
 const moment = (datetime, values = {}) => {
     document.documentElement = { lang: 'en' };
+    document.createElement = () => new TextElement();
+    const element = new TextElement({ attributes: { datetime } });
+    element.textContent = 'date';
 
-    return stimulate(RelativeTimeController, {
-        element: new FakeElement({ attributes: { datetime } }),
-        values: { locale: '', length: 'long', limit: 0, ...values },
-    });
+    return stimulate(RelativeTimeController, { element, values: { locale: '', length: 'long', limit: 0, ...values } });
 };
 
-test('relative time: written in the language of the page, then in its own', () => {
+test('relative time: in the language of the page, of the nearest lang, then its own, the date read after it', () => {
     const controller = moment(new Date(Date.now() - 3 * 86400000).toISOString());
     controller.connect();
-    assert.equal(controller.element.textContent, '3 days ago');
+    assert.equal(controller.element.textContent, '3 days ago (date)');
+    assert.equal(controller.element.children[0].className, 'isVisuallyHidden');
     assert.equal(listeners.document.has('visibilitychange'), true);
+    listeners.document.get('visibilitychange')();
+    assert.equal(controller.element.textContent, '3 days ago (date)', 'written again without the date twice');
     controller.disconnect();
     assert.equal(listeners.document.has('visibilitychange'), false);
+    assert.equal(controller.element.textContent, 'date', 'the page Turbo keeps has the words of the server');
 
-    const french = moment(new Date(Date.now() + 2 * 86400000 + 3600000).toISOString(), { locale: 'fr' });
-    french.connect();
-    assert.equal(french.element.textContent, 'après-demain');
-    french.disconnect();
+    const soon = new Date(Date.now() + 2 * 86400000 + 3600000).toISOString();
+    const nearest = moment(soon);
+    nearest.element.within = new FakeElement({ attributes: { lang: 'fr' } });
+    nearest.connect();
+    assert.equal(nearest.element.textContent, 'après-demain (date)');
+    nearest.disconnect();
+
+    const german = moment(soon, { locale: 'de_AT' });
+    german.connect();
+    assert.equal(german.element.textContent, 'übermorgen (date)');
+    german.disconnect();
 });
 
-test('relative time: past the limit or unreadable, the date stays; written again when the page comes back', () => {
+test('relative time: past the limit or unreadable, the date stands alone', () => {
     const old = moment(new Date(Date.now() - 86400000).toISOString(), { limit: 60 });
-    old.element.textContent = 'date';
     old.connect();
     assert.equal(old.element.textContent, 'date');
     old.disconnect();
 
     const unreadable = moment('never');
-    unreadable.element.textContent = 'date';
     unreadable.connect();
     assert.equal(unreadable.element.textContent, 'date');
     unreadable.disconnect();
 
     const within = moment(new Date(Date.now() - 2000).toISOString(), { limit: 60 });
     within.connect();
-    within.element.textContent = '';
+    assert.equal(within.element.textContent, '2 seconds ago (date)');
+    within.element.setAttribute('datetime', new Date(Date.now() - 61000).toISOString());
     listeners.document.get('visibilitychange')();
-    assert.notEqual(within.element.textContent, '');
+    assert.equal(within.element.textContent, 'date', 'the limit passed while the page was open');
     within.disconnect();
+});
+
+test('relative time: the core, its lengths and what it leaves to the server', () => {
+    const now = Date.UTC(2026, 0, 1);
+    assert.deepEqual(relativeText(now - 3 * 3600000, now, { locale: 'en', length: 'narrow' }), { text: '3h ago', next: 3600000 });
+    assert.equal(relativeText(NaN, now, { locale: 'en' }), null);
+    assert.equal(relativeText(now - 60000, now, { locale: 'en', limit: 60 }).text, '1 minute ago');
+    assert.equal(relativeText(now - 60001, now, { locale: 'en', limit: 60 }), null);
+    assert.equal(relativeText(now, now, { locale: 'not a language' }), null);
 });
 
 test('before-after: the cut follows the slider', () => {
@@ -602,6 +636,11 @@ test('date picker: a date and its time', () => {
     assert.equal(parse('2026-03-15'), Date.UTC(2026, 2, 15));
     assert.equal(parse('15/03/2026'), null);
     assert.equal(parse('2026-13-45'), null);
+    for (const none of ['2026-02-30', '2026-02-29', '2026-04-31', '2026-01-00']) {
+        assert.equal(parse(none), null, `${none} is not a day`);
+    }
+    assert.equal(parse('2028-02-29'), Date.UTC(2028, 1, 29));
+    assert.equal(parse('2026-12-31'), Date.UTC(2026, 11, 31));
     assert.equal(parse(null), null);
 });
 
@@ -659,7 +698,7 @@ const datePicker = ({ value = '2026-03-15', min = '', max = '', firstDay = 1 } =
     };
 
     const input = element({ value, min, max });
-    const trigger = new FakeElement({ rect: { top: 100, bottom: 140, left: 800, right: 840 } });
+    const trigger = new FakeElement();
     const panel = new FakeElement();
     const heading = new FakeElement();
     const weekdays = replaceable();
@@ -674,8 +713,6 @@ const datePicker = ({ value = '2026-03-15', min = '', max = '', firstDay = 1 } =
         },
         values: { locale: 'en', firstDay },
     });
-    controller.dayClasses = ['day'];
-    controller.weekdayClasses = ['weekday'];
     const open = () => controller.toggled({ newState: 'open' });
     const dayEvent = (name, extra = {}) => ({
         key: name,
@@ -697,7 +734,7 @@ test('date picker: the button shows where the popover exists', () => {
     assert.equal(trigger.hidden, false);
 });
 
-test('date picker: opened on its date, written in its language and placed', () => {
+test('date picker: opened on its date, written in its language, its place left to the stylesheet', () => {
     const { controller, trigger, panel, heading, weekdays, focused, days, day } = datePicker();
     controller.toggled({ newState: 'open' });
     days();
@@ -707,24 +744,18 @@ test('date picker: opened on its date, written in its language and placed', () =
     assert.equal(weekdays.children[0].textContent, 'Mon');
     assert.equal(weekdays.children[0].abbr, 'Monday');
     assert.equal(weekdays.children[0].scope, 'col');
-    assert.equal(panel.style.inset, '146px auto auto 740px');
+    assert.equal(panel.style.inset, undefined);
     assert.equal(day.get('2026-03-15').tabIndex, 0);
     assert.equal(day.get('2026-03-16').tabIndex, -1);
     assert.equal(day.get('2026-03-15').getAttribute('aria-pressed'), 'true');
     assert.equal(day.get('2026-03-15').getAttribute('aria-label'), 'Sunday, March 15, 2026');
     assert.equal(day.get('2026-02-23').dataset.outside, 'true');
     assert.equal(day.get('2026-03-01').dataset.outside, undefined);
-    assert.equal(day.get('2026-03-01').classes.has('day'), true);
-    assert.equal(listeners.window.has('scroll'), true);
+    assert.equal(day.get('2026-03-01').dataset.slot, 'date-picker-day');
+    assert.equal(listeners.window.size, 0);
 
     controller.toggled({ newState: 'closed' });
     assert.equal(trigger.getAttribute('aria-expanded'), 'false');
-    assert.equal(listeners.window.has('scroll'), false);
-
-    controller.toggled({ newState: 'open' });
-    listeners.window.get('resize')();
-    controller.disconnect();
-    assert.equal(listeners.window.has('resize'), false);
 });
 
 test('date picker: an empty field opens on today, marked', () => {
@@ -896,7 +927,7 @@ const rangePicker = ({ value = '2026-03-15', end = '2026-03-18', min = '', max =
     endInput.removeAttribute = (name) => {
         endInput[name] = undefined;
     };
-    const trigger = new FakeElement({ rect: { top: 100, bottom: 140, left: 800, right: 840 } });
+    const trigger = new FakeElement();
     const panel = new FakeElement();
     const statusTarget = new FakeElement();
     const controller = stimulate(DatePickerController, {
@@ -917,8 +948,6 @@ const rangePicker = ({ value = '2026-03-15', end = '2026-03-18', min = '', max =
             rangeEndLabel: 'end of the range',
         },
     });
-    controller.dayClasses = ['day'];
-    controller.weekdayClasses = ['weekday'];
     const open = () => controller.toggled({ newState: 'open' });
     const on = (date) => ({ target: { closest: () => days.get(date) ?? null } });
     const press = (key, extra = {}) => {
