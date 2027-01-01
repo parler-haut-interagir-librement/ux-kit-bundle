@@ -24,22 +24,17 @@ use PHPUnit\Framework\Attributes\DataProvider;
 final class InteractiveRecipesTest extends BrowserTestCase
 {
     /**
-     * Whether a pixel of the canvas of the celebration has been drawn: the canvas copied on another, so that a canvas
-     * handed to a worker, which no longer gives a context of its own, is read through what it shows.
+     * Counts, in `window.drawn`, the canvases that come into the celebration, `window.canvas` being what the first looks
+     * like. From inside the page: a run lasts a second and a half, less than a loaded machine may let pass between two
+     * commands of the test.
      */
-    private const string DRAWN = '(() => { const canvas = document.querySelector("#victory canvas"); if (!canvas || 0 === canvas.width || 0 === canvas.height) { return false; } const copy = document.createElement("canvas"); copy.width = canvas.width; copy.height = canvas.height; const context = copy.getContext("2d"); try { context.drawImage(canvas, 0, 0); } catch { return false; } const pixels = context.getImageData(0, 0, copy.width, copy.height).data; for (let alpha = 3; alpha < pixels.length; alpha += 4) { if (pixels[alpha] > 0) { return true; } } return false; })()';
+    private const string WATCH = 'window.drawn = 0; window.canvas = null; new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach((node) => { if ("CANVAS" !== node.nodeName) { return; } const style = getComputedStyle(node), box = node.getBoundingClientRect(); window.drawn++; window.canvas ??= [node.getAttribute("aria-hidden"), style.pointerEvents, style.position, Math.round(box.width) === document.documentElement.clientWidth && Math.round(box.height) === document.documentElement.clientHeight, !document.elementsFromPoint(innerWidth / 2, innerHeight / 2).includes(node)]; }))).observe(document.querySelector("#victory"), {childList: true});';
 
     /**
-     * Follows the celebration from inside the page: `window.canvas` is what its canvas looks like once it comes, and
-     * `window.painted` whether a pixel of it was drawn. A run lasts a second and a half, less than a loaded machine may
-     * let pass between two commands of the test.
+     * Holds the celebration as soon as its canvas comes, as when the tab is hidden: however slow the machine, the canvas
+     * stays for what the test reads of it.
      */
-    private const string FOLLOW = 'window.canvas = null; window.painted = false; const follow = () => { const canvas = document.querySelector("#victory canvas"); if (!canvas) { return; } window.painted ||= '.self::DRAWN.'; if (!window.painted) { requestAnimationFrame(follow); } }; new MutationObserver(() => { const canvas = document.querySelector("#victory canvas"); if (!canvas || window.canvas) { return; } const style = getComputedStyle(canvas), box = canvas.getBoundingClientRect(); window.canvas = [canvas.getAttribute("aria-hidden"), style.pointerEvents, style.position, Math.round(box.width) === document.documentElement.clientWidth && Math.round(box.height) === document.documentElement.clientHeight, !document.elementsFromPoint(innerWidth / 2, innerHeight / 2).includes(canvas)]; follow(); }).observe(document.querySelector("#victory"), {childList: true});';
-
-    /**
-     * Counts, in `window.drawn`, the canvases that come into the celebration.
-     */
-    private const string WATCH = 'window.drawn = 0; new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach((node) => { if ("CANVAS" === node.nodeName) { window.drawn++; } }))).observe(document.querySelector("#victory"), {childList: true});';
+    private const string HOLD = 'new MutationObserver((records) => { if (records.some((record) => [...record.addedNodes].some((node) => "CANVAS" === node.nodeName))) { Object.defineProperty(document, "hidden", {configurable: true, get: () => true}); document.dispatchEvent(new Event("visibilitychange")); } }).observe(document.querySelector("#victory"), {childList: true});';
 
     /**
      * The page in clear, then under the strict policy.
@@ -362,6 +357,26 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->waitUntil(\sprintf('Math.abs(document.querySelector("[data-slot=carousel-content]").scrollLeft) > %F', $position));
 
         self::assertSame(['1 of 3', '2 of 3', '3 of 3'], $this->read('[...document.querySelectorAll("#carousel [data-slot=carousel-item]")].map((slide) => slide.getAttribute("aria-label"))'));
+    }
+
+    /**
+     * At the last slide, the button just pressed keeps the focus: it is announced as unavailable, and looks it.
+     */
+    #[DataProvider('modes')]
+    public function testTheButtonOfACarouselKeepsTheFocusAtTheLastSlide(string $page): void
+    {
+        $next = 'document.querySelector("#carousel [data-slot=carousel-next]")';
+
+        $this->open($page);
+        $this->waitUntil('!'.$next.'.hidden');
+        $this->focus('#carousel [data-slot=carousel-next]');
+        $this->press(WebDriverKeys::ENTER);
+        $this->waitUntil('document.querySelector("#carousel [data-slot=carousel-previous]").ariaDisabled === "false"');
+        $this->perform('(() => { const list = document.querySelector("#carousel [data-slot=carousel-content]"); list.scrollTo({left: (getComputedStyle(list).direction === "rtl" ? -1 : 1) * list.scrollWidth, behavior: "instant"}); })()');
+        $this->waitUntil($next.'.ariaDisabled === "true"');
+
+        $this->press(WebDriverKeys::ENTER);
+        self::assertSame([true, false, true], $this->read('[document.activeElement === '.$next.', '.$next.'.disabled, Number(getComputedStyle('.$next.').opacity) < 1]'));
     }
 
     /**
@@ -1042,6 +1057,30 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->waitForFocus('#errors-fruit');
     }
 
+    /**
+     * The legend of a set taller than the screen, on a page that scrolls smoothly and under a sticky header.
+     */
+    #[DataProvider('modes')]
+    public function testAnErrorSummaryNeverFocusesAControlOutOfTheScreen(string $page): void
+    {
+        $this->open($page);
+        $this->perform('document.documentElement.style.scrollPaddingTop = "60px"; document.querySelector("#errors-plan-monthly").closest("fieldset").querySelector("legend").style.marginBottom = "150vh";');
+
+        foreach (['#errors-plan-monthly', '#errors-email'] as $control) {
+            // The page scrolls smoothly once the link is in view, so that no earlier scroll is still under way.
+            $this->perform('document.documentElement.style.scrollBehavior = "auto"');
+            $this->focus(\sprintf('#errors-summary a[href="%s"]', $control));
+            $this->perform('document.documentElement.style.scrollBehavior = "smooth"');
+            $this->press(WebDriverKeys::ENTER);
+            $this->waitForFocus($control);
+
+            // Within a pixel: the page scrolls by whole ones.
+            self::assertTrue($this->read('(({top, bottom}) => top >= -1 && bottom <= innerHeight + 1)(document.activeElement.getBoundingClientRect())'), $control);
+        }
+
+        self::assertEqualsWithDelta(60, $this->read('document.activeElement.labels[0].getBoundingClientRect().top'), 1, 'a caption beside its control stays at the top');
+    }
+
     #[DataProvider('modes')]
     public function testANumberInputStopsAtItsLimits(string $page): void
     {
@@ -1050,7 +1089,55 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->click('[aria-label="Increase"]');
         $this->waitUntil('document.querySelector("#guests").value === "3"');
 
-        self::assertTrue($this->read('document.querySelector("[aria-label=Increase]").disabled'));
+        self::assertSame('true', $this->read('document.querySelector("[aria-label=Increase]").getAttribute("aria-disabled")'));
+        self::assertTrue($this->read('document.activeElement === document.querySelector("[aria-label=Increase]")'), 'the button that reaches the limit keeps the focus');
+        self::assertTrue($this->disabledInTheAccessibilityTree('[aria-label="Increase"]'));
+        self::assertFalse($this->disabledInTheAccessibilityTree('[aria-label="Decrease"]'));
+    }
+
+    #[DataProvider('modes')]
+    public function testTheButtonsOfANumberInputStepAsItsArrowsDo(string $page): void
+    {
+        $this->open($page);
+        $this->waitUntil('!document.querySelector("[data-slot=number-input-step]").hidden');
+
+        // The step, the limits and the value of the field, whose steps the browser counts from its lowest value.
+        foreach ([
+            ['any', '', '', '1.1'],
+            ['any', '', '', ''],
+            ['any', '0.5', '30', '30'],
+            ['any', '0.5', '30', '1.7'],
+            ['12', '12', '30', '12'],
+            ['12', '12', '30', '24'],
+            ['0.1', '0', '1', '0.7'],
+            ['5', '0', '', '7'],
+            ['1', '1', '3', '9'],
+            ['1', '1', '3', ''],
+        ] as [$step, $min, $max, $value]) {
+            foreach (['Increase' => WebDriverKeys::ARROW_UP, 'Decrease' => WebDriverKeys::ARROW_DOWN] as $name => $key) {
+                $case = \sprintf('%s from "%s", step %s, from "%s" to "%s"', $name, $value, $step, $min, $max);
+                $field = \sprintf('const field = document.querySelector("#guests"); Object.assign(field, %s); field.dispatchEvent(new Event("input", {bubbles: true}));', json_encode(['step' => $step, 'min' => $min, 'max' => $max, 'value' => $value], \JSON_THROW_ON_ERROR));
+                $this->perform($field);
+                $this->focus('#guests');
+                $this->press($key);
+                $expected = $this->read('document.querySelector("#guests").value');
+
+                $this->perform($field);
+                self::assertSame($expected === $value ? 'true' : 'false', $this->read(\sprintf('document.querySelector("[aria-label=%s]").getAttribute("aria-disabled")', $name)), $case);
+                $this->perform('window.told = 0; document.querySelector("#guests").addEventListener("change", () => ++window.told, {once: true})');
+                $this->click(\sprintf('[aria-label="%s"]', $name));
+                self::assertSame($expected, $this->read('document.querySelector("#guests").value'), $case);
+                self::assertSame($expected === $value ? 0 : 1, $this->read('window.told'), $case);
+            }
+        }
+
+        // Without a step, a limit nearer than one is reached, where the arrows stop short of it.
+        foreach (['Increase' => ['29.7', '30'], 'Decrease' => ['1.2', '0.5']] as $name => [$value, $limit]) {
+            $this->perform(\sprintf('const field = document.querySelector("#guests"); Object.assign(field, {step: "any", min: "0.5", max: "30", value: "%s"}); field.dispatchEvent(new Event("input", {bubbles: true}));', $value));
+            $this->click(\sprintf('[aria-label="%s"]', $name));
+            self::assertSame($limit, $this->read('document.querySelector("#guests").value'));
+            self::assertSame('true', $this->read(\sprintf('document.querySelector("[aria-label=%s]").getAttribute("aria-disabled")', $name)));
+        }
     }
 
     #[DataProvider('modes')]
@@ -1606,8 +1693,30 @@ final class InteractiveRecipesTest extends BrowserTestCase
     }
 
     /**
+     * A header that grows, as when its links wrap in a narrower window, over the element that has the focus: the page
+     * scrolls to show the element, whole, below the header.
+     */
+    #[DataProvider('modes')]
+    #[DataProvider('strictModes')]
+    public function testAHeaderThatGrowsOverTheFocusScrollsThePageToShowIt(string $page): void
+    {
+        $this->open($page);
+        $this->perform('const bar = document.querySelector(".isStickyHeader"); bar.remove(); bar.id = "bar"; const field = document.createElement("input"); field.id = "beneath"; field.setAttribute("aria-label", "Beneath"); document.body.prepend(bar, field); field.style.marginBlock = "1500px";');
+        $this->waitUntil('document.documentElement.style.getPropertyValue("--phil-sticky-header-size") === document.querySelector("#bar").offsetHeight + "px"');
+        $this->perform('const field = document.querySelector("#beneath"); field.focus({preventScroll: true}); scrollBy({top: field.getBoundingClientRect().top - document.querySelector("#bar").getBoundingClientRect().bottom - 4, behavior: "instant"});');
+
+        self::assertTrue($this->read('document.querySelector("#beneath").getBoundingClientRect().top >= document.querySelector("#bar").getBoundingClientRect().bottom'), 'in view before');
+
+        $this->perform('const bar = document.querySelector("#bar"); bar.style.minHeight = bar.offsetHeight + document.querySelector("#beneath").offsetHeight + 40 + "px";');
+        $this->waitUntil('document.documentElement.style.getPropertyValue("--phil-sticky-header-size") === document.querySelector("#bar").offsetHeight + "px"');
+        $this->waitUntil('document.querySelector("#beneath").getBoundingClientRect().top >= document.querySelector("#bar").getBoundingClientRect().bottom');
+        self::assertTrue($this->read('document.querySelector("#beneath").matches(":focus")'));
+    }
+
+    /**
      * The button of the demonstration plays the celebration: its canvas comes over the whole page, hidden from screen
-     * readers and letting the pointer through, something is drawn on it, the message is said, and the canvas goes.
+     * readers and letting the pointer through, the message is said, and the canvas goes. What is drawn on it is the
+     * matter of the tests of the controller.
      */
     #[DataProvider('modes')]
     #[DataProvider('strictModes')]
@@ -1617,14 +1726,14 @@ final class InteractiveRecipesTest extends BrowserTestCase
 
         self::assertSame(['status', 'polite', '', false], $this->read('(() => { const region = document.querySelector("#victory .isCelebrationMessage"); return [region.getAttribute("role"), region.getAttribute("aria-live"), region.textContent, Boolean(document.querySelector("#victory canvas"))]; })()'));
 
-        $this->perform(self::FOLLOW);
-        $this->click('#celebrate');
+        $this->perform(self::WATCH);
+        $this->focus('#celebrate');
+        $this->press(WebDriverKeys::ENTER);
         $this->waitUntil('window.canvas');
 
         self::assertSame(['true', 'none', 'fixed', true, true], $this->read('window.canvas'));
-        $this->waitUntil('window.painted');
         $this->waitUntil('document.querySelector("#victory .isCelebrationMessage").textContent === "You won!"');
-        $this->waitUntil('!document.querySelector("#victory canvas")');
+        $this->waitUntilTheCelebrationGoes();
     }
 
     /**
@@ -1635,12 +1744,44 @@ final class InteractiveRecipesTest extends BrowserTestCase
     public function testTheEventCelebratePlaysTheCelebrationWithItsOwnMessage(string $page): void
     {
         $this->open($page);
-        $this->perform(self::FOLLOW);
+        $this->perform(self::WATCH);
         $this->perform('document.querySelector("#own").dispatchEvent(new CustomEvent("celebrate", {bubbles: true, detail: {message: "Bingo", effect: "fireworks"}}))');
 
-        $this->waitUntil('window.painted');
+        $this->waitUntil('window.drawn > 0');
         $this->waitUntil('document.querySelector("#victory .isCelebrationMessage").textContent === "Bingo"');
-        $this->waitUntil('!document.querySelector("#victory canvas")');
+        $this->waitUntilTheCelebrationGoes();
+    }
+
+    /**
+     * With its sounds turned on by its button, the celebration sounds, draws and says its message, whether its action
+     * plays it or the podium and the scratch card ask for it by the event `celebrate`. The buttons are pressed from the
+     * keyboard, which an image loaded late does not move away.
+     */
+    #[DataProvider('plainAndStrict')]
+    public function testACelebrationPlaysWithItsSoundsOnFromEachRecipeThatAsksForIt(string $page): void
+    {
+        $this->open($page);
+
+        try {
+            $this->perform('window.sounded = 0; const start = AudioScheduledSourceNode.prototype.start; AudioScheduledSourceNode.prototype.start = function (...values) { window.sounded++; return start.apply(this, values); }; '.self::WATCH);
+            $this->perform('document.querySelector("#podium").dataset.podiumEffectValue = "confetti"; document.querySelector("#scratch").dataset.scratchCardEffectValue = "confetti";');
+            $this->focus('#victory .isCelebrationSound');
+            $this->press(WebDriverKeys::ENTER);
+            $this->waitUntil('document.querySelector("#victory .isCelebrationSound").getAttribute("aria-pressed") === "true"');
+
+            foreach (['#celebrate', '#rise', '#scratch button'] as $button) {
+                $this->perform('window.sounded = 0; window.drawn = 0; document.querySelector("#victory .isCelebrationMessage").textContent = "";');
+                $this->focus($button);
+                $this->press(WebDriverKeys::ENTER);
+                $this->waitUntil('window.drawn > 0');
+                $this->waitUntil('document.querySelector("#victory .isCelebrationMessage").textContent === "You won!"');
+                $this->waitUntilTheCelebrationGoes();
+
+                self::assertGreaterThan(0, $this->read('window.sounded'), $button);
+            }
+        } finally {
+            $this->perform('localStorage.clear()');
+        }
     }
 
     /**
@@ -1655,7 +1796,8 @@ final class InteractiveRecipesTest extends BrowserTestCase
         try {
             $this->open($page);
             $this->perform(self::WATCH);
-            $this->click('#celebrate');
+            $this->focus('#celebrate');
+            $this->press(WebDriverKeys::ENTER);
             $this->waitUntil('document.querySelector("#victory .isCelebrationMessage").textContent === "You won!"');
             usleep(300_000);
 
@@ -1702,22 +1844,20 @@ final class InteractiveRecipesTest extends BrowserTestCase
     }
 
     /**
-     * The effects drawn on a canvas since the wave: each comes over the page, draws, and goes; without images of the site,
+     * The effects drawn on a canvas since the wave: the canvas of each comes over the page, and goes; without images of the site,
      * the shapes fall as confetti and the mascot is a little figure.
      */
     #[DataProvider('plainAndStrict')]
     public function testTheRocketTheRainbowTheDrumRollTheApplauseTheReactionsTheShapesAndTheMascotDrawAndGo(string $page): void
     {
         $this->open($page);
+        $this->perform(self::WATCH);
 
         foreach (['rocket', 'rainbow', 'drum-roll', 'applause', 'reactions', 'shapes', 'mascot'] as $effect) {
-            // Each in full: from the fourth of a session, an effect has fewer pieces and a shorter run, and a few
-            // reactions or hands may come into view for less than a reading of the canvas takes, or not at all.
-            $this->perform(\sprintf('sessionStorage.removeItem("phil-celebrations"); window.dispatchEvent(new CustomEvent("celebrate", {detail: {message: "Won with %1$s", effect: "%1$s", reaction: "👏"}}))', $effect));
-            $this->waitUntil('document.querySelector("#victory canvas")');
-            $this->waitUntil(self::DRAWN);
+            $this->perform(\sprintf('window.drawn = 0; window.dispatchEvent(new CustomEvent("celebrate", {detail: {message: "Won with %1$s", effect: "%1$s", reaction: "👏"}}))', $effect));
+            $this->waitUntil('window.drawn > 0');
             $this->waitUntil(\sprintf('document.querySelector("#victory .isCelebrationMessage").textContent === "Won with %s"', $effect));
-            $this->waitUntil('!document.querySelector("#victory canvas")');
+            $this->waitUntilTheCelebrationGoes();
         }
     }
 
@@ -1730,11 +1870,10 @@ final class InteractiveRecipesTest extends BrowserTestCase
     {
         $this->open($page);
         $this->perform('document.body.insertAdjacentHTML("beforeend", "<ul id=\\"wave-row\\"><li>One</li><li>Two</li><li>Three</li></ul>"); '.self::WATCH);
-        $this->perform('window.dispatchEvent(new CustomEvent("celebrate", {detail: {message: "The wave", effect: "wave", focus: "#wave-row"}}))');
 
         self::assertSame(
             [3, 'add', [0, 120, 240]],
-            $this->read('(() => { const animations = document.getAnimations().filter((animation) => animation.effect?.target?.closest?.("#wave-row")); return [animations.length, animations[0]?.effect.composite, animations.map((animation) => animation.effect.getTiming().delay)]; })()'),
+            $this->read('(() => { window.dispatchEvent(new CustomEvent("celebrate", {detail: {message: "The wave", effect: "wave", focus: "#wave-row"}})); const animations = document.getAnimations().filter((animation) => animation.effect?.target?.closest?.("#wave-row")); return [animations.length, animations[0]?.effect.composite, animations.map((animation) => animation.effect.getTiming().delay)]; })()'),
         );
         $this->waitUntil('document.querySelector("#victory .isCelebrationMessage").textContent === "The wave"');
         $this->waitUntil('0 === document.getAnimations().filter((animation) => animation.effect?.target?.closest?.("#wave-row")).length');
@@ -1752,15 +1891,16 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $arrive = 'const copy = document.querySelector("#celebrations > .isCelebration").cloneNode(true); copy.id = "%s"; copy.querySelector("button")?.remove(); copy.querySelector("canvas")?.remove(); copy.querySelector(".isCelebrationMessage").textContent = ""; copy.dataset.celebrationAutoplayValue = "true"; copy.dataset.celebrationMessageValue = "First place"; copy.dataset.celebrationDurationValue = "4000"; document.querySelector("#celebrations").replaceChildren(copy);';
 
         $this->open($page);
+        // Each canvas that comes into a celebration, with how many the celebrations then hold.
+        $this->perform('window.arrived = []; new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach((node) => { if ("CANVAS" === node.nodeName) { window.arrived.push([node.parentElement?.id, document.querySelectorAll("#celebrations canvas").length]); } }))).observe(document.querySelector("#celebrations"), {childList: true, subtree: true});');
         $this->perform(\sprintf($arrive, 'arrival'));
-        $this->waitUntil('document.querySelector("#arrival canvas")');
+        $this->waitUntil('window.arrived.length > 0');
         $this->waitUntil('document.querySelector("#arrival .isCelebrationMessage").textContent === "First place"');
 
         $this->perform(\sprintf($arrive, 'next'));
-        $this->waitUntil('document.querySelector("#next canvas")');
+        $this->waitUntil('window.arrived.length > 1');
 
-        // Every canvas of the page but those of the other recipes, such as the cover of the scratch card.
-        self::assertSame(1, $this->read('[...document.querySelectorAll("canvas")].filter((canvas) => !canvas.closest("[data-slot=scratch-card], [data-slot=seasonal-decor], [data-slot=chart]")).length'));
+        self::assertSame([['arrival', 1], ['next', 1]], $this->read('window.arrived'));
     }
 
     /**
@@ -1775,10 +1915,9 @@ final class InteractiveRecipesTest extends BrowserTestCase
 
         self::assertSame([], $this->axe('#celebrations'));
 
-        // Six seconds of play rather than one and a half, so that a busy machine still finds the canvas and the
-        // message together.
-        $this->perform('document.querySelector("#victory").dataset.celebrationDurationValue = "6000"');
-        $this->click('#celebrate');
+        $this->perform(self::HOLD);
+        $this->focus('#celebrate');
+        $this->press(WebDriverKeys::ENTER);
         $this->waitUntil('document.querySelector("#victory canvas") && document.querySelector("#victory .isCelebrationMessage").textContent !== ""');
 
         self::assertSame([], $this->axe('#celebrations'));
@@ -1814,7 +1953,9 @@ final class InteractiveRecipesTest extends BrowserTestCase
     public function testTheImagesPrintLegibly(string $page): void
     {
         $this->open($page);
-        $this->click('#celebrate');
+        $this->perform(self::HOLD);
+        $this->focus('#celebrate');
+        $this->press(WebDriverKeys::ENTER);
         $this->waitUntil('document.querySelector("#victory canvas")');
         $this->emulate([], 'print');
 
@@ -2012,6 +2153,18 @@ final class InteractiveRecipesTest extends BrowserTestCase
         return array_values(array_filter($violations, is_string(...)));
     }
 
+    private function disabledInTheAccessibilityTree(string $selector): bool
+    {
+        $element = $this->command('Runtime.evaluate', ['expression' => \sprintf('document.querySelector(%s)', json_encode($selector, \JSON_THROW_ON_ERROR))])['result'] ?? null;
+        self::assertIsArray($element);
+        $nodes = $this->command('Accessibility.getPartialAXTree', ['objectId' => $element['objectId'] ?? null, 'fetchRelatives' => false])['nodes'] ?? null;
+        self::assertIsArray($nodes);
+        self::assertIsArray($nodes[0] ?? null);
+        self::assertIsArray($nodes[0]['properties'] ?? null);
+
+        return array_any($nodes[0]['properties'], static fn (mixed $property): bool => \is_array($property) && 'disabled' === ($property['name'] ?? null) && ['type' => 'boolean', 'value' => true] === ($property['value'] ?? null));
+    }
+
     /**
      * A scroll-driven fade in, on a page scrolled to its top, has ended; a view transition runs its animations in at
      * most 0.01ms.
@@ -2185,5 +2338,14 @@ final class InteractiveRecipesTest extends BrowserTestCase
         } finally {
             $this->emulate();
         }
+    }
+
+    /**
+     * A frame counts for 64 ms at most: a celebration on a loaded machine, which draws few of them, lasts longer than
+     * its duration, and than what `waitUntil()` waits for.
+     */
+    private function waitUntilTheCelebrationGoes(): void
+    {
+        $this->browser()->wait(60)->until(fn (): bool => true === $this->read('!document.querySelector("#victory canvas")'));
     }
 }

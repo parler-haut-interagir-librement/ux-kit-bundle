@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=917039cca34c25e32508d6b37e18509301a5a11230c997aa9fd5866f8dca70f7 -->
+<!-- phil-dev source-sha256=f6f0afffbd16a707029599393d79a1f3316f03eaac66b5474ac6c906d3841a00 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,65 @@
 Tous les changements notables de `phil/ux-kit-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.11.1-alpha - 2027-01-01
+
+### Modifié
+
+- Les exigences de développement acceptent `phil/almanac` 0.3, la version mineure qu'ouvre sa branche principale, en plus
+  de 0.2.
+- `BrowserTestCase` saute les essais d'une suite, avec la raison, quand aucune session de Chrome ne démarre ; avant,
+  ils échouaient. Mettez `failOnSkipped="true"` dans la configuration d'une suite de navigateur, pour qu'une exécution
+  qui n'a rien vérifié ne soit pas un succès.
+- Exige `symfony/filesystem` `^8.2.3`, jusqu'ici une dépendance de développement.
+
+### Corrigé
+
+- `Celebration` joue de nouveau une fois ses sons activés : une méthode de son contrôleur, `context()`, était cachée par
+  le `context` que Stimulus pose sur chaque contrôleur. Activer les sons, puis chaque célébration, levait « this.context
+  is not a function », sans rien dessiner ni dire le message, y compris celles que demandent `Podium` et `ScratchCard`.
+  La méthode s'appelle `audioContext()`. Une copie de la recette prend le nouveau contrôleur.
+- Le guide d'installation dit que `ux:install` a besoin de `symfony/http-client` pour télécharger le kit, et montre
+  comment installer plusieurs recettes, que la commande prend une à la fois.
+- `phil:ux-kit:migrate-images` échappait deux fois ce qu'un gabarit avait déjà échappé : `&amp;` devenait `&amp;amp;`
+  dans un texte de remplacement, et une adresse perdait ses paramètres. Une valeur qui contient un bloc Twig, ou les
+  deux sortes de guillemets, est maintenant laissée à réécrire à la main.
+- `phil:ux-kit:migrate-images --write` pouvait laisser la moitié d'un gabarit quand le disque était plein, après avoir
+  dit qu'il était réécrit. Un gabarit est maintenant écrit à côté de celui qu'il remplace, puis renommé par-dessus, ses
+  droits et un lien symbolique vers lui gardés. Celui qui ne peut pas être écrit reste entier et est nommé, les autres
+  sont réécrits, et la commande échoue.
+- `Rating` : une note entre deux étoiles, comme 2,5, est proposée et cochée dans un formulaire, où elle se perdait à
+  l'envoi ; avec `required`, le choix « aucune étoile » n'est plus offert, car il laissait passer 0 ; en lecture
+  seule, les étoiles montrent la demie la plus proche, trois pour 2,99.
+- `Celebration` : une seconde célébration ne fait plus perdre le message de la première, ni la révélation d'un
+  roulement de tambour : ils sont dits ensemble ; un message donné deux fois est dit chaque fois ; les célébrations se
+  font aussi discrètes quand le stockage de session est plein ; avec `autoplay` et un premier message vide, le suivant
+  s'affiche sans JavaScript.
+- `Celebration` finit après sa `duration` sur un appareil lent aussi, où elle durait jusqu'à plusieurs fois plus
+  longtemps : une image compte pour le temps qu'elle a pris, et les pièces avancent autant. Le temps où l'onglet est
+  caché ne compte toujours pas.
+- `Carousel` : le bouton pressé jusqu'à la dernière diapositive garde le focus, qui retournait en haut de la page. Il est
+  `aria-disabled` plutôt que `disabled` : une règle ou un essai à vous sur `:disabled` prend `[aria-disabled="true"]`.
+  Une copie de la recette prend le nouveau contrôleur.
+- `phil:ux-kit:migrate-images` double la barre oblique inverse d'un texte, qu'un composant lit comme un échappement :
+  `C:\new` la perdait.
+- `ThemeSwitcher` : quand le navigateur refuse le stockage, le thème choisi est gardé quand le sélecteur revient dans
+  la même page, par exemple après une visite Turbo. Un stockage vidé dans un autre onglet, par `localStorage.clear()`,
+  redonne aussitôt le schéma du système.
+- `StickyHeader` : quand la barre grandit, dans une fenêtre plus étroite ou au zoom, l'élément qui a le focus est
+  ramené hors de dessous.
+- `image_check()` signale un texte de remplacement fait seulement d'espaces.
+- `Image`, `Picture` et `Figure` gardent le `lang` reçu : il va au texte de remplacement, à la légende, au crédit, à
+  la licence et à la description, mais pas aux mots des catalogues.
+- `NumberInput` : avec `step="any"`, les boutons ajoutent ou retirent un, jusqu'à la limite, alors qu'ils ne faisaient
+  rien. Un bouton qui n'a plus de pas à donner le dit, comme `+` à 24 pour 12 à 30 par 12, et n'envoie plus `input` et
+  `change` pour rien. Il est `aria-disabled` plutôt que `disabled`, et garde le focus, qu'il perdait en atteignant la
+  limite : une règle à vous sur `:disabled` prend aussi `[aria-disabled="true"]`. Une copie de la recette prend le
+  contrôleur et son noyau, où `stepped()` remplace `blocked()`.
+- `ErrorSummary` : un lien ne laisse plus le focus hors de l'écran quand le contrôle est loin sous la légende de son
+  ensemble.
+- `Video` : une piste donnée deux fois est écrite une seule fois, et une seule piste est celle par défaut ; une langue
+  privée, comme `x-elvish` ou `fr-x-joual`, est gardée.
 
 ## 0.11.0-alpha - 2026-12-26
 

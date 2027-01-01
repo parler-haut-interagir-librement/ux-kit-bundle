@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=db4785b1cb6a91f06c32ac063a9e6b1f6cbca0bd81a7f96f750d21619c611d1b -->
+<!-- phil-dev source-sha256=5ae60e052cd9f981b88dd9df029087fab63ba1d11f1289ddb00836706cea6282 -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -156,12 +156,16 @@ transition de vue sont des classes de phil-ux sur l'`img` (`hasLayoutFixed`, `ha
 que la suite navigateur applique.
 
 Les autres attributs vont à l'`img`, pas à une racine, et seulement `id`, `class` (ajoutée à celles de la recette),
-`title`, `crossorigin`, `referrerpolicy`, `itemprop`, `draggable`, `data-*` et `aria-*`, écrits avec `html_attr()` de
-`twig/html-extra` ; une image décorative laisse aussi de côté `title` et `aria-*`, qui la nommeraient. Une valeur de
-`loading` ou de `decoding` hors de celles listées revient à la valeur par défaut. Une URL `javascript:`, `vbscript:` ou
-`data:` autre que `data:image/` est refusée, quelle que soit sa casse, après des espaces ou des caractères de contrôle,
-ou coupée par des tabulations et des sauts de ligne : un `src` refusé ne produit rien, un `srcset` refusé est laissé de
-côté en entier, comme une source qui contient une URL refusée, n'a aucune candidate ou a un autre type qu'`image/*`.
+`lang`, `title`, `crossorigin`, `referrerpolicy`, `itemprop`, `draggable`, `data-*` et `aria-*`, écrits avec
+`html_attr()` de `twig/html-extra` ; une image décorative laisse aussi de côté `lang`, `title` et `aria-*`, inutiles
+sans nom. Une valeur de `loading` ou de `decoding` hors de celles listées revient à la valeur par défaut. Une URL
+`javascript:`, `vbscript:` ou `data:` autre que `data:image/` est refusée, quelle que soit sa casse, après des espaces
+ou des caractères de contrôle, ou coupée par des tabulations et des sauts de ligne : un `src` refusé ne produit rien, un
+`srcset` refusé est laissé de côté en entier, comme une source qui contient une URL refusée, n'a aucune candidate ou a
+un autre type qu'`image/*`.
+
+`lang` dit la langue des textes donnés avec l'image, quand ce n'est pas celle de la page : il va à l'`img`, à la
+légende, au crédit, à la licence et à la description, pas aux mots des catalogues.
 
 Une adresse d'un autre hôte est refusée à moins que `phil_ux_kit.image.hosts` liste son hôte, lu par `phil/url` : un
 chemin relatif, un chemin `data:image/` et l'origine même de la page sont à la page. Une image d'un hôte listé est
@@ -284,7 +288,7 @@ crédit, sa licence et sa création. Sans source restante, rien n'est dessiné.
 | `src` | `null` | Une source unique |
 | `sources` | `[]` | Chacune `{src, type}`, après `src` ; une source `data:`, un type autre que `video/*` ou un hôte refusé l'écarte |
 | `poster` | `null` | L'image montrée jusqu'à la lecture : une adresse que la recette `image` montrerait, ou une `data:image/` |
-| `tracks` | `[]` | Chacune `{src, srclang, label, kind, default}`, un fichier WebVTT : `kind` `captions`, par défaut, `subtitles`, `descriptions` ou `chapters` |
+| `tracks` | `[]` | Chacune `{src, srclang, label, kind, default}`, un fichier WebVTT : `kind` `captions`, par défaut, `subtitles`, `descriptions` ou `chapters` ; `srclang` une étiquette BCP 47, même privée ; une piste donnée deux fois est écrite une seule fois |
 | `preload` | `'none'` | `none` ou `metadata` ; toute autre valeur vaut `none` |
 | `muted`, `loop` | `false` | Pour un court extrait muet |
 | `label` | `null` | Le nom de la vidéo, `aria-label`, quand aucune légende ne la nomme |
@@ -310,7 +314,7 @@ une légende, un crédit, une licence et une création pour toutes ; le `div` se
 |---|---|
 | `content` | Les images, chacune une `Image` ou une `Picture` sans légende à elle |
 
-`id` et `class` vont au `div`.
+`id`, `class` et `lang` vont au `div` ; `lang` va aussi à la légende, au crédit et à la licence.
 
 ## ReactionButton
 
@@ -869,7 +873,7 @@ Le contrôleur `carousel` :
 |---|---|---|
 | Valeur | `orientation`, `options`, `autoplay`, `pauseLabel`, `playLabel` | Comme les props, `loop` lu dans `options` |
 | Cible | `viewport`, `previous`, `next`, `toggle` | La zone qui défile, les boutons, le bouton de pause |
-| Action | `scrollPrev`, `scrollNext`, `handleKeydown`, `update` | Une diapositive à la fois, les flèches, les extrémités désactivées |
+| Action | `scrollPrev`, `scrollNext`, `handleKeydown`, `update` | Une diapositive à la fois, les flèches, les boutons `aria-disabled` aux extrémités, où ils gardent le focus |
 | Action | `hold`, `release`, `toggleAutoplay` | La lecture automatique retenue ou en pause |
 | Événement | `carousel:select` | `{index, count}` quand la diapositive change |
 
@@ -1186,8 +1190,9 @@ bloc à la place de `errors`. Il n'a aucun rôle : une page qui en écrit un plu
 
 Les erreurs d'un formulaire réunies au-dessus de lui, chacune un lien vers son contrôle, écrites seulement quand il y en
 a une ; son bloc est un texte entre le titre et la liste. Il prend le focus une fois affiché, et son alerte est
-annoncée. Un lien met le focus sur son contrôle et fait défiler jusqu'à la légende de son ensemble, sinon son libellé.
-Le résumé porte la classe `isErrorSummary` de phil-ux, son titre `isErrorSummaryTitle`.
+annoncée. Un lien met le focus sur son contrôle et fait défiler jusqu'à la légende de son ensemble, sinon son libellé,
+ou jusqu'au contrôle quand les deux ne tiennent pas à l'écran. Le résumé porte la classe `isErrorSummary` de phil-ux,
+son titre `isErrorSummaryTitle`.
 
 Composant : `<twig:ErrorSummary>`. Contrôleur : `error-summary`.
 
@@ -1407,7 +1412,8 @@ suspendu tant que l'onglet est caché, et retiré à la fin ou quand l'élément
 `--phil-color-danger-fill-loud` et `--phil-color-info-fill-loud`, résolues là où se trouve le canvas, puis résolues de
 nouveau quand le schéma de couleurs ou un attribut de la racine change pendant qu'elle joue. La `wave` ne dessine rien :
 elle soulève les enfants de son focus, ou de `main`, 24 au plus, par des animations de l'API Web Animations ajoutées à
-leurs transformations. Un `drum-roll` dit son message quand son roulement finit, à 70 % de la durée. Les images de
+leurs transformations. Un `drum-roll` dit son message quand son roulement finit, à 70 % de la durée. Les
+messages qui arrivent pendant qu'un autre attend sont dits avec lui. Les images de
 `shapes` et de `mascot` sont chargées à la connexion, et dessinées en images matricielles de 128 pixels de large ;
 `autoplay` les attend. Ses sons, produits par l'API Web Audio, jouent une fois que la personne les a activés, gardés sous
 `phil-celebrations-sound` dans le stockage local, et jamais avant un geste sur la page ; avec `vibrate`,
@@ -1579,14 +1585,19 @@ Contrôleur `tree` : les actions `navigate` et `activate`, les cibles `item`, `t
 | `value` | `0` | La valeur |
 | `max` | `5` | Combien d'étoiles, jusqu'à dix |
 | `starLabel` | `null` | Ce que lisent les lecteurs d'écran pour une note, `{value}` et `{max}` remplacés ; `rating.star` quand il est nul |
-| `clearLabel` | `null` | Le choix d'aucune étoile, qui rend la note facultative ; aucun quand il est nul |
-| `required` | `false` | Si une note doit être donnée |
+| `clearLabel` | `null` | Le choix d'aucune étoile, qui rend la note facultative ; aucun quand il est nul, ou quand une note est requise |
+| `required` | `false` | Si une note doit être donnée ; l'emporte sur `clearLabel` |
 | `disabled` | `false` | Si la note ne peut pas être changée pour l'instant |
+
+Dans un formulaire, une note entre deux étoiles reste un choix à part, en mots, jusqu'à ce qu'une étoile soit choisie.
+`required` l'emporte sur `clearLabel`. En lecture seule, les étoiles sont dessinées à la demie la plus proche, et la
+note exacte est lue.
 
 ## NumberInput
 
 `<twig:NumberInput>` : un `div` de `data-slot` `number-input`. Contrôleur `number-input` : les actions `decrement`,
-`increment` et `refresh`.
+`increment` et `refresh`. Un bouton qui n'a plus de pas à donner est `aria-disabled` et garde le focus ; les deux sont
+`disabled` avec le champ. Avec `step` à `any`, chacun ajoute ou retire un, jusqu'à la limite.
 
 | Prop | Par défaut | |
 |---|---|---|
@@ -1765,7 +1776,7 @@ que son contrôleur démarre, sa légende lue par les lecteurs d'écran seuls et
 boutons radio, `light`, `dark` et `system`, le dernier coché. Contrôleur `theme-switcher` : l'action `choose`, les
 cibles `option`, l'événement `theme-switcher:change`, dont `detail.theme` est le choix. Le choix est gardé dans le
 `localStorage` du navigateur sous `storageKey` et écrit sur la racine comme `data-theme`, que phil-ux lit ; `system`
-retire les deux, et la page suit de nouveau `prefers-color-scheme`. Un choix fait dans un autre onglet est suivi. Là où
+retire les deux, et la page suit de nouveau `prefers-color-scheme`. Un choix fait dans un autre onglet est suivi, comme un stockage qu'on y vide. Là où
 le stockage est refusé, le choix ne vaut que pour la page.
 
 | Prop | Par défaut | |
@@ -1846,11 +1857,11 @@ de la scène s'écrit sur sa racine quand elle vient de la même origine ; une p
 bloc `content` contenant la marque, la navigation et les actions. Contrôleur `sticky-header` : il garde
 `--phil-sticky-header-size` sur la racine à la hauteur de l'en-tête, que lit le remplissage de défilement de la racine,
 de sorte qu'un lien vers une ancre et le focus déplacé par le clavier s'arrêtent sous l'en-tête (critère de succès
-2.4.11). Avec `hideOnScroll`, de classe `hasHideOnScroll`, l'en-tête glisse hors de l'écran pendant que le lecteur
-défile vers le bas au-delà de lui et revient quand il remonte ou atteint le haut. Caché, il est `inert` et marqué
-`data-hidden` : ses liens ne s'atteignent pas au clavier et ne sont pas lus par les lecteurs d'écran. Il ne glisse
-jamais là où le mouvement est réduit, par le système ou par `data-motion="reduce"` sur un ancêtre, ni pendant qu'il a
-le focus.
+2.4.11). Quand l'en-tête grandit par-dessus l'élément qui a le focus, la page défile pour le montrer. Avec
+`hideOnScroll`, de classe `hasHideOnScroll`, l'en-tête glisse hors de l'écran pendant que le lecteur défile vers le bas
+au-delà de lui et revient quand il remonte ou atteint le haut. Caché, il est `inert` et marqué `data-hidden` : ses liens
+ne s'atteignent pas au clavier et ne sont pas lus par les lecteurs d'écran. Il ne glisse jamais là où le mouvement est
+réduit, par le système ou par `data-motion="reduce"` sur un ancêtre, ni pendant qu'il a le focus.
 
 | Prop | Par défaut | |
 |---|---|---|

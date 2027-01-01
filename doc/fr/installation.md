@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=558da17ef78693d9a75ac5a099cff27a1cb0a5dd3a83521307b666623ea8e3a0 -->
+<!-- phil-dev source-sha256=128b34d3c78850e2433a4283da6329d7e6f88349df40be2e56edfea8107c286b -->
 # Installation
 
 ## La feuille de style
@@ -18,11 +18,22 @@ fait pas. Sans script, une recette montre encore son contenu et envoie son champ
 
 ## Avec `ux:install`
 
-Le Toolkit télécharge un kit depuis un dépôt GitHub public, en archive zip, sans authentification :
+Le Toolkit télécharge un kit depuis un dépôt GitHub public, en archive zip, sans authentification. Il lui faut pour cela
+`symfony/http-client`, qu'il n'installe pas lui-même :
 
 ```sh
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
 php bin/console ux:install coming-soon --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 php bin/console ux:install logo --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle:v0.1.0
+```
+
+La commande prend une recette à la fois, et `--kit` l'adresse complète du kit. Pour plusieurs, répétez-la :
+
+```sh
+for recipe in badge button card; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 Une recette apporte les recettes dont elle dépend : `coming-soon` installe aussi `Logo`, `AnimatedHeadline` et

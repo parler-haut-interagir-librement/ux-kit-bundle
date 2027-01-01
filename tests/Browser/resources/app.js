@@ -9,6 +9,7 @@ import datePicker from './controllers/date_picker_controller.js';
 import dialog from './controllers/dialog_controller.js';
 import dropdownMenu from './controllers/dropdown_menu_controller.js';
 import dropdownMenuSub from './controllers/dropdown_menu_sub_controller.js';
+import errorSummary from './controllers/error_summary_controller.js';
 import fileInput from './controllers/file_input_controller.js';
 import imagePreview from './controllers/image_preview_controller.js';
 import lightbox from './controllers/lightbox_controller.js';
@@ -20,6 +21,7 @@ import preview from './controllers/preview_controller.js';
 import relativeTime from './controllers/relative_time_controller.js';
 import scratchCard from './controllers/scratch_card_controller.js';
 import seasonalDecor from './controllers/seasonal_decor_controller.js';
+import stickyHeader from './controllers/sticky_header_controller.js';
 import tabs from './controllers/tabs_controller.js';
 import tag from './controllers/tag_controller.js';
 import themeSwitcher from './controllers/theme_switcher_controller.js';
@@ -42,6 +44,7 @@ for (const [identifier, controller] of Object.entries({
     dialog,
     'dropdown-menu': dropdownMenu,
     'dropdown-menu-sub': dropdownMenuSub,
+    'error-summary': errorSummary,
     'file-input': fileInput,
     'image-preview': imagePreview,
     lightbox,
@@ -53,6 +56,7 @@ for (const [identifier, controller] of Object.entries({
     'relative-time': relativeTime,
     'scratch-card': scratchCard,
     'seasonal-decor': seasonalDecor,
+    'sticky-header': stickyHeader,
     tabs,
     tag,
     'theme-switcher': themeSwitcher,

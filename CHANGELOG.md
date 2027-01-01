@@ -6,6 +6,59 @@ All notable changes to `phil/ux-kit-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.11.1-alpha - 2027-01-01
+
+### Changed
+
+- The development requirements accept `phil/almanac` 0.3, the minor version its main branch opens, as well as 0.2.
+- `BrowserTestCase` skips the tests of a suite, with the reason, when no Chrome session starts, where they failed. Set
+  `failOnSkipped="true"` in the configuration of a browser suite, so that a run that checked nothing is not a success.
+- Requires `symfony/filesystem` `^8.2.3`, a development requirement until now.
+
+### Fixed
+
+- `Celebration` plays again once its sounds are on: a method of its controller, `context()`, was hidden by the `context`
+  Stimulus sets on every controller. Turning the sounds on, then each celebration, threw "this.context is not a
+  function", and neither drew nor said the message, those `Podium` and `ScratchCard` ask for included. The method is
+  `audioContext()`. A copy of the recipe takes the new controller.
+- The installation guide says that `ux:install` needs `symfony/http-client` to download the kit, and shows how to
+  install several recipes, which the command takes one at a time.
+- `phil:ux-kit:migrate-images` escaped twice what a template had escaped: `&amp;` became `&amp;amp;` in a text
+  alternative, and an address lost its parameters. A value holding a Twig block, or both kinds of quotes, is now left
+  for a person to rewrite.
+- `phil:ux-kit:migrate-images --write` could leave half of a template when the disk was full, after saying it was
+  rewritten. A template is now written beside the one it replaces, then renamed over it, its mode and a symbolic link to
+  it kept. One that cannot be written stays whole and is named, the others are rewritten, and the command fails.
+- `Rating`: a note between two stars, such as 2.5, is offered and checked in a form, where it was lost when the form
+  was sent; with `required`, the choice of no star is no longer offered, which let 0 through; read-only, the stars
+  show the nearest half, 2.99 as three.
+- `Celebration`: a second celebration no longer drops the message of the first, nor the reveal of a drum roll: they
+  are said together; a message given twice is said each time; the celebrations get discreet when the session storage
+  is full too; with `autoplay` and an empty first message, the next one shows without JavaScript.
+- `Celebration` ends after its `duration` on a slow device too, where it lasted up to several times as long: a frame
+  counts for the time it took, and the pieces move as far. The time the tab is hidden still does not count.
+- `Carousel`: the button pressed up to the last slide keeps the focus, which went back to the top of the page. It is
+  `aria-disabled` rather than `disabled`: a rule or a test of your own on `:disabled` takes `[aria-disabled="true"]`. A
+  copy of the recipe takes the new controller.
+- `phil:ux-kit:migrate-images` doubles the backslash of a text, which a component reads as an escape: `C:\new` lost it.
+- `ThemeSwitcher`: where the browser refuses the storage, the scheme chosen is kept when the switcher comes back in
+  the same page, after a Turbo visit for instance. A storage emptied in another tab, by `localStorage.clear()`, gives the
+  scheme of the system back at once.
+- `StickyHeader`: when the header grows, on a narrower window or a zoom, the element that has the focus is scrolled
+  out from under it.
+- `image_check()` reports a text alternative that holds only spaces.
+- `Image`, `Picture` and `Figure` keep the `lang` they are given: it reaches the text alternative, the caption, the
+  credit, the license and the description, and not the words of the catalogs.
+- `NumberInput`: with `step="any"`, the buttons add or take one, up to the limit, where they did nothing. A button that
+  has no step left to give says so, as `+` at 24 for 12 to 30 by 12, and no longer sends `input` and `change` for
+  nothing. It is `aria-disabled` rather than `disabled`, and keeps the focus it lost when pressed up to the limit: a
+  rule of your own on `:disabled` takes `[aria-disabled="true"]` too. A copy of the recipe takes the controller and its
+  core, where `stepped()` replaces `blocked()`.
+- `ErrorSummary`: a link no longer leaves the focus out of the screen when the control is far below the legend of its
+  set.
+- `Video`: a track given twice is written once, and one track only is the default; a private language, such as
+  `x-elvish` or `fr-x-joual`, is kept.
+
 ## 0.11.0-alpha - 2026-12-26
 
 ### Changed
